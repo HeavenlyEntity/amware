@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 
 /* The page is an async server component: it is called with its params and
    the element it resolves to is rendered. Only the database is mocked. What
@@ -108,6 +108,22 @@ const token = (claims = {}) =>
     ...claims,
   }).token
 
+/* The usage card is two labelled groups, "Developers" and "NetSuite accounts".
+   The count alone, exactly: the paragraph beside the group's label. */
+const usageCount = (name) =>
+  screen.getByRole('group', { name }).querySelector('h2 + p')?.textContent
+/* No usage card at all, where a page must show nothing of the license. */
+const noUsage = () => screen.queryByRole('group', { name: 'Developers' })
+
+/* The updates panel: its label and the date set as the figure under it.
+   Returns the date's <time>, and throws when either is missing. */
+const updatesDate = (label, date) => {
+  const region = screen.getByRole('region', { name: 'Updates' })
+  // One heading says the whole thing, so it reads whole when jumped to.
+  within(region).getByRole('heading', { name: `${label} ${date}` })
+  return within(region).getByText(date, { selector: 'time' })
+}
+
 const renderPage = async (tok, searchParams) =>
   render(
     await LicensePage({
@@ -142,8 +158,8 @@ describe('License page', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /Team\)$/ })
     ).toBeInTheDocument()
-    expect(screen.getByText('1 / 5 developers')).toBeInTheDocument()
-    expect(screen.getByText('0 / 3 NetSuite accounts')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('1 / 5')
+    expect(usageCount('NetSuite accounts')).toBe('0 / 3')
     expect(screen.getByText('••••1234')).toBeInTheDocument()
     // The full key is not in the markup until the buyer reveals it.
     expect(container.innerHTML).not.toContain(KEY)
@@ -152,7 +168,7 @@ describe('License page', () => {
   it('works from a token that names only a license', async () => {
     mockDb({ license: license(), purchase: null })
     await renderPage(token({ purchaseId: null, licenseId: 9 }))
-    expect(screen.getByText('1 / 5 developers')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('1 / 5')
   })
 
   it('reads limits from the license tier, not the token item', async () => {
@@ -163,7 +179,7 @@ describe('License page', () => {
     })
     // The token's itemId can be an older tier's row; the page ignores it.
     await renderPage(token({ itemId: 3 }))
-    expect(screen.getByText('1 / 1 developers')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('1 / 1')
     const productQuery = db.find.mock.calls.find(
       ([q]) => q.collection === 'products'
     )[0]
@@ -222,7 +238,7 @@ describe('License page', () => {
     await renderPage(token())
 
     expect(screen.queryByText(/was refunded/i)).toBeNull()
-    expect(screen.getByText(/1 \/ 1 developer/)).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('1 / 1')
   })
 
   it('does not show a made-up limit when the kit row is missing', async () => {
@@ -232,7 +248,7 @@ describe('License page', () => {
       product: null,
     })
     await renderPage(token())
-    expect(screen.queryByText(/developers$/)).toBeNull()
+    expect(noUsage()).toBeNull()
     expect(
       screen.getByRole('heading', { name: /could not read this license/i })
     ).toBeInTheDocument()
@@ -332,7 +348,7 @@ describe('License page', () => {
       proPage(over)
       await renderPage(token())
       expect(screen.queryByRole('button', { name: /move to/i })).toBeNull()
-      expect(screen.getByText('1 / 1 developers')).toBeInTheDocument()
+      expect(usageCount('Developers')).toBe('1 / 1')
     })
 
     it('shows no button, and still loads, when the Team row cannot be read', async () => {
@@ -555,7 +571,7 @@ describe('License page', () => {
         attempt: ['nope'],
       })
       expect(screen.queryByText(/you're on/i)).toBeNull()
-      expect(screen.getByText('1 / 1 developers')).toBeInTheDocument()
+      expect(usageCount('Developers')).toBe('1 / 1')
       expect(
         screen.getByRole('button', { name: 'Move to Team · $500.00' })
       ).toBeInTheDocument()
@@ -617,8 +633,8 @@ describe('License page', () => {
       expect(screen.queryByRole('button', { name: /move to/i })).toBeNull()
       expect(screen.getByText('Enterprise license')).toBeInTheDocument()
       // The license itself is all there: 12 developers, 4 accounts.
-      expect(screen.getByText('1 / 12 developers')).toBeInTheDocument()
-      expect(screen.getByText('0 / 4 NetSuite accounts')).toBeInTheDocument()
+      expect(usageCount('Developers')).toBe('1 / 12')
+      expect(usageCount('NetSuite accounts')).toBe('0 / 4')
     })
 
     it('takes a full Team license without a quote to the Enterprise contact form', async () => {
@@ -671,7 +687,7 @@ describe('License page', () => {
       expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
         'Email me a new link',
       ])
-      expect(screen.queryByText(/developers$/)).toBeNull()
+      expect(noUsage()).toBeNull()
       expect(screen.queryByText('••••1234')).toBeNull()
       expect(screen.queryByText(/pay again/i)).toBeNull()
     })
@@ -794,12 +810,12 @@ describe('License page', () => {
       },
     })
     await renderPage(token())
-    expect(
-      screen.getByText('Updates until 10 December 2027.')
-    ).toBeInTheDocument()
+    expect(updatesDate('Updates until', '10 December 2027')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Renew · $199.00' })
     ).toBeInTheDocument()
+    // 20 November to 10 December, 15:00: inside the renew window, in days.
+    expect(screen.getByText('21 days left')).toBeInTheDocument()
   })
 
   it('offers no Renew when the kit row has no renewal product for this Creem world', async () => {
@@ -836,7 +852,7 @@ describe('License page', () => {
     })
     await renderPage(token())
     expect(
-      screen.getByText('Updates ended on 10 December 2027.')
+      updatesDate('Updates ended on', '10 December 2027')
     ).toBeInTheDocument()
     expect(
       screen.getByText('Updates have ended. Renew to add developers.')
@@ -861,6 +877,27 @@ describe('License page', () => {
     expect(screen.getByText('Get in touch to renew.')).toBeInTheDocument()
   })
 
+  it('says the months left on a license far from its end', async () => {
+    vi.setSystemTime(new Date('2026-12-10T15:00:01.000Z'))
+    mockDb({
+      license: license({
+        tier: 'pro',
+        updatesComputedUntil: '2027-12-10T15:00:00.000Z',
+      }),
+      purchase: { id: 42, license: 9 },
+      product: {
+        ...proKit,
+        renewalPrice: 199,
+        creemRenewalProductId: 'prod_renew',
+      },
+    })
+    await renderPage(token())
+    updatesDate('Updates until', '10 December 2027')
+    expect(screen.getByText('12 months left')).toBeInTheDocument()
+    expect(screen.getByText('renew from 11 October 2027')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Renew/ })).toBeNull()
+  })
+
   it('shows the UTC date for an end instant near midnight', async () => {
     mockDb({
       license: license({
@@ -871,8 +908,6 @@ describe('License page', () => {
       product: { ...proKit, renewalPrice: 199 },
     })
     await renderPage(token())
-    expect(
-      screen.getByText('Updates until 10 December 2027.')
-    ).toBeInTheDocument()
+    expect(updatesDate('Updates until', '10 December 2027')).toBeInTheDocument()
   })
 })

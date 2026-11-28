@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CalendarCheck } from 'lucide-react'
 import { AccountList, SeatManager } from '@/components/commerce/SeatManager'
 import { LicenseKey } from '@/components/commerce/LicenseKey'
 import { PendingRefresh } from '@/components/commerce/PendingRefresh'
@@ -55,8 +56,10 @@ import {
  *
  * `term` is the license's 12 months of updates, built by the page from
  * `termState` and the kit row (null for Lite and for a license with no date,
- * which shows nothing). It sits between the intro and the developers and says,
- * in this order: when updates end, what a renewal costs, what renewing does.
+ * which shows nothing). It sits between the intro and the developers, in a
+ * panel of its own, and says, in this order: when updates end, what a renewal
+ * costs, what renewing does. The end date is the panel's figure, so it is the
+ * largest thing in it; `left` is the page's "12 months left" beside it.
  * Renew is quiet while updates run and the one teal button once they have
  * ended; then the upgrade and the add form are hidden (removing a developer,
  * the key and the NetSuite accounts stay). With no price or no renewal
@@ -95,6 +98,7 @@ import {
  *     renewOpen: boolean,
  *     renewOpensOn: string | null,
  *     nextUntil: string | null,
+ *     left?: string | null,
  *     price: number | null,
  *     canRenew: boolean,
  *   } | null,
@@ -255,6 +259,19 @@ const ADD_LOCKED_REASON = 'Updates have ended. Renew to add developers.'
 
 const termTextClass = 'text-sm text-zinc-700 dark:text-zinc-300'
 
+/* The updates panel is the usage card's sibling: the same soft surface, the
+   same label with a quiet icon, the same mono hints. The date is its figure,
+   set the way the site sets numbers. Nothing here is teal but Renew. */
+const termPanelClass = 'bg-[var(--amw-muted)] mt-8 rounded-2xl p-6'
+const termLabelClass =
+  'flex items-center gap-2 text-sm font-medium text-zinc-900 dark:text-zinc-50'
+const termIconClass = 'size-4 shrink-0 text-[var(--amw-mut)]'
+const termFigureClass =
+  'amw-mono mt-2 block text-[1.75rem] font-medium leading-9 tabular-nums'
+const termHintClass = 'amw-mono text-xs text-[var(--amw-mut)]'
+const termRuleClass =
+  'border-[var(--amw-line)] mt-4 border-t border-dashed pt-4'
+
 /* Renewal is by hand when the kit row has nothing to charge, and for
    Enterprise. */
 function GetInTouchToRenew() {
@@ -269,8 +286,9 @@ function GetInTouchToRenew() {
 }
 
 /* When updates end, what a renewal costs and what renewing does, in that
-   order, with Renew under them. Dates are UTC dates, the same ones the emails
-   use. */
+   order, with Renew under them, in a panel of their own. Dates are UTC dates,
+   the same ones the emails use. When Renew opens is a hint under the date
+   rather than a sentence, so the panel says each thing once. */
 function TermNotice({ token, license, name, term, renewed, attempt }) {
   const until = formatTermDate(term.until)
   const nextUntil = formatTermDate(term.nextUntil)
@@ -327,65 +345,97 @@ function TermNotice({ token, license, name, term, renewed, attempt }) {
     </RenewButton>
   )
 
-  return (
-    <section className="mt-8" aria-label="Updates">
-      {/* TODO(alec): confirm this wording. */}
-      <p className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-        {term.ended ? `Updates ended on ${until}.` : `Updates until ${until}.`}
-      </p>
+  /* What sits beside the time left: when Renew opens, that it has, or what
+     renewing gives back. Only said where the owner can renew here, and the
+     last two only when there is a button to press. */
+  // TODO(alec): confirm this wording.
+  const renewHint = !term.selfRenew
+    ? null
+    : canRenew
+    ? term.ended
+      ? 'renew to get updates back'
+      : 'renewal is open'
+    : term.ended || term.renewOpen
+    ? null
+    : `renew from ${formatTermDate(term.renewOpensOn)}`
+  const left = term.ended ? null : term.left ?? null
 
-      {!term.selfRenew ? (
-        <div className="mt-3">
-          <GetInTouchToRenew />
+  return (
+    <section className={termPanelClass} aria-label="Updates">
+      <p className="amw-eyebrow">{'// updates'}</p>
+      {/* One heading for the label and the date, so it reads whole to
+          someone moving by headings. TODO(alec): confirm this wording. */}
+      <h2 className="mt-5">
+        <span className={termLabelClass}>
+          <CalendarCheck
+            className={termIconClass}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          {term.ended ? 'Updates ended on' : 'Updates until'}
+        </span>{' '}
+        <span
+          className={`${termFigureClass} ${
+            term.ended
+              ? 'text-red-700 dark:text-red-400'
+              : 'text-zinc-900 dark:text-zinc-50'
+          }`}
+        >
+          <time dateTime={term.until}>{until}</time>
+        </span>
+      </h2>
+      {(left || renewHint) && (
+        <div className="mt-2 flex flex-wrap justify-between gap-x-4">
+          {left && <p className={termHintClass}>{left}</p>}
+          {renewHint && <p className={termHintClass}>{renewHint}</p>}
         </div>
-      ) : (
-        <>
-          {term.ended ? (
-            <>
-              {canRenew && (
-                <>
-                  {/* TODO(alec): confirm this wording. */}
-                  <p className={`mt-2 ${termTextClass}`}>
-                    {`Renewing costs ${price} and gives 12 months of updates from the day you pay, to ${nextUntil}, and repository access back for everyone on this license.`}
-                  </p>
-                </>
-              )}
-              <div className="mt-4">
-                {canRenew ? renewButton(true) : <GetInTouchToRenew />}
-              </div>
-              {/* TODO(alec): confirm this wording. */}
-              <p className={`mt-3 ${termTextClass}`}>
-                Your code and your license key keep working either way.
-              </p>
-            </>
-          ) : (
-            <>
-              {/* TODO(alec): confirm this wording. */}
-              <p className={`mt-2 ${termTextClass}`}>
-                {price
-                  ? `Renewing costs ${price} and adds 12 months, to ${nextUntil}.`
-                  : `Renewing adds 12 months, to ${nextUntil}.`}
-              </p>
-              <div className="mt-4">
-                {canRenew ? (
-                  renewButton(false)
-                ) : term.renewOpen ? (
-                  <GetInTouchToRenew />
-                ) : (
-                  /* TODO(alec): confirm this wording. */
-                  <p className={termTextClass}>
-                    {`You can renew from ${formatTermDate(term.renewOpensOn)}.`}
-                  </p>
-                )}
-              </div>
-              {/* TODO(alec): confirm this wording. */}
-              <p className={`mt-3 ${termTextClass}`}>
-                Updates keep the kit working with every NetSuite release.
-              </p>
-            </>
-          )}
-        </>
       )}
+
+      <div className={termRuleClass}>
+        {!term.selfRenew ? (
+          <GetInTouchToRenew />
+        ) : term.ended ? (
+          <>
+            {canRenew && (
+              <>
+                {/* TODO(alec): confirm this wording. */}
+                <p className={termTextClass}>
+                  {`Renewing costs ${price} and gives 12 months of updates from the day you pay, to ${nextUntil}, and repository access back for everyone on this license.`}
+                </p>
+              </>
+            )}
+            <div className={canRenew ? 'mt-4' : undefined}>
+              {canRenew ? renewButton(true) : <GetInTouchToRenew />}
+            </div>
+            {/* TODO(alec): confirm this wording. */}
+            <p className={`mt-3 ${termTextClass}`}>
+              Your code and your license key keep working either way.
+            </p>
+          </>
+        ) : (
+          <>
+            {/* TODO(alec): confirm this wording. */}
+            <p className={termTextClass}>
+              {price
+                ? `Renewing costs ${price} and adds 12 months, to ${nextUntil}.`
+                : `Renewing adds 12 months, to ${nextUntil}.`}
+            </p>
+            {canRenew ? (
+              <div className="mt-4">{renewButton(false)}</div>
+            ) : (
+              term.renewOpen && (
+                <div className="mt-3">
+                  <GetInTouchToRenew />
+                </div>
+              )
+            )}
+            {/* TODO(alec): confirm this wording. */}
+            <p className={`mt-3 ${termTextClass}`}>
+              Updates keep the kit working with every NetSuite release.
+            </p>
+          </>
+        )}
+      </div>
     </section>
   )
 }

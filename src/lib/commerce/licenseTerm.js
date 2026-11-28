@@ -187,6 +187,23 @@ export function formatTermDate(value) {
   return date ? termDateFormat.format(date) : ''
 }
 
+/**
+ * How long updates still run, as the license page says it: `12 months left`
+ * to the nearest month, or `21 days left` (rounded up) from the day Renew
+ * opens. Null once updates have ended and without both dates. It is a hint
+ * beside the end date, which stays the exact answer.
+ */
+export function timeLeftLabel(until, now) {
+  const untilMs = toMs(until)
+  const nowMs = toMs(now)
+  if (untilMs === null || nowMs === null || nowMs >= untilMs) return null
+  const days = Math.ceil((untilMs - nowMs) / DAY_MS)
+  if (days <= RENEW_WINDOW_DAYS) {
+    return `${days} ${days === 1 ? 'day' : 'days'} left`
+  }
+  return `${Math.round(days / (365.25 / 12))} months left`
+}
+
 /** Whether a value is a real price: a finite number greater than 0. */
 export function isRenewalPrice(value) {
   return typeof value === 'number' && Number.isFinite(value) && value > 0

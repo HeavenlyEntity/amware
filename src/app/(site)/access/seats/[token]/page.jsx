@@ -17,6 +17,7 @@ import {
   isRenewalPrice,
   nextUntil,
   termState,
+  timeLeftLabel,
 } from '@/lib/commerce/licenseTerm'
 import { centsToValue } from '@/lib/analytics/whop'
 import {
@@ -240,6 +241,7 @@ export default async function LicensePage({ params, searchParams }) {
     term = {
       ...state,
       nextUntil: nextUntil(state.until, now),
+      left: timeLeftLabel(state.until, now),
       price: hasPrice ? price : null,
       canRenew,
     }

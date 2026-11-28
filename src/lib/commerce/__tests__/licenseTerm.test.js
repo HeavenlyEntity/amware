@@ -10,6 +10,7 @@ import {
   dateInForce,
   dueAction,
   formatTermDate,
+  timeLeftLabel,
   isRenewalPrice,
   nextUntil,
   priceLabel,
@@ -357,6 +358,55 @@ describe('formatting', () => {
     expect(priceLabel(NaN)).toBeNull()
     expect(priceLabel(Infinity)).toBeNull()
     expect(priceLabel(199.5)).toBe('$199.50')
+  })
+})
+
+describe('timeLeftLabel', () => {
+  const until = '2027-12-10T15:00:00.000Z'
+
+  it('counts months, to the nearest one, before Renew opens', () => {
+    expect(timeLeftLabel(until, '2026-12-10T15:00:01.000Z')).toBe(
+      '12 months left'
+    )
+    expect(timeLeftLabel(until, '2027-06-10T15:00:00.000Z')).toBe(
+      '6 months left'
+    )
+    // 61 days: the last day before the renew window.
+    expect(timeLeftLabel(until, '2027-10-10T15:00:00.000Z')).toBe(
+      '2 months left'
+    )
+  })
+
+  it('counts days, rounded up, once Renew is open', () => {
+    expect(timeLeftLabel(until, '2027-10-11T15:00:00.000Z')).toBe(
+      '60 days left'
+    )
+    expect(timeLeftLabel(until, '2027-11-20T00:00:00.000Z')).toBe(
+      '21 days left'
+    )
+    expect(timeLeftLabel(until, '2027-12-09T16:00:00.000Z')).toBe('1 day left')
+    expect(timeLeftLabel(until, '2027-12-10T14:59:59.000Z')).toBe('1 day left')
+  })
+
+  it('turns to days at the instant Renew opens, and not before', () => {
+    const license = { tier: 'pro', updatesComputedUntil: until }
+    const opens = new Date('2027-10-11T15:00:00.000Z').getTime()
+    for (const [at, renewOpen, label] of [
+      [opens - 1, false, '2 months left'],
+      [opens, true, '60 days left'],
+      [opens + 1, true, '60 days left'],
+    ]) {
+      const now = new Date(at)
+      expect(termState(license, now).renewOpen).toBe(renewOpen)
+      expect(timeLeftLabel(until, now)).toBe(label)
+    }
+  })
+
+  it('is null once updates have ended, and without both dates', () => {
+    expect(timeLeftLabel(until, until)).toBeNull()
+    expect(timeLeftLabel(until, '2028-01-01T00:00:00.000Z')).toBeNull()
+    expect(timeLeftLabel(null, until)).toBeNull()
+    expect(timeLeftLabel(until, 'nope')).toBeNull()
   })
 })
 

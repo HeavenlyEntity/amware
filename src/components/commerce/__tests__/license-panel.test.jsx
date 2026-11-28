@@ -79,6 +79,16 @@ const usageOf = (name) => screen.getByRole('group', { name })
 const usageCount = (name) => usageOf(name).querySelector('h2 + p')?.textContent
 const cleanupAll = () => (document.body.innerHTML = '')
 
+/* The updates panel: its label ("Updates until" or "Updates ended on") and the
+   date set as the figure under it. Returns the date's <time>, and throws when
+   the label or the date is missing. */
+const updatesDate = (label, date) => {
+  const region = screen.getByRole('region', { name: 'Updates' })
+  // One heading says the whole thing, so it reads whole when jumped to.
+  within(region).getByRole('heading', { name: `${label} ${date}` })
+  return within(region).getByText(date, { selector: 'time' })
+}
+
 describe('LicensePanel', () => {
   it('leads with kit and tier, then usage, then one action', () => {
     panel()
@@ -813,7 +823,9 @@ describe('LicensePanel Enterprise', () => {
       const { container } = renderPanel({ term: open })
       const text = container.textContent
       const order = [
-        'Updates until 10 December 2027.',
+        '// updates',
+        'Updates until',
+        '10 December 2027',
         'Renewing costs $199.00 and adds 12 months, to 10 December 2028.',
         // The usage card's eyebrow, not the intro, which also says "developers".
         '// usage',
@@ -829,9 +841,102 @@ describe('LicensePanel Enterprise', () => {
     it('offers Renew only from 60 days before', () => {
       renderPanel({ term: { ...open, renewOpen: false, canRenew: false } })
       expect(screen.queryByRole('button', { name: /Renew/ })).toBeNull()
+      expect(screen.getByText('renew from 11 October 2027')).toBeInTheDocument()
+      expect(screen.queryByText('renewal is open')).toBeNull()
+    })
+
+    it('sets the end date as the figure of its own panel, with the machine date', () => {
+      renderPanel({ term: open })
+      const region = screen.getByRole('region', { name: 'Updates' })
+      expect(within(region).getByText('// updates')).toBeInTheDocument()
+      const time = updatesDate('Updates until', '10 December 2027')
+      expect(time).toHaveAttribute('datetime', open.until)
+      // The label's icon is decoration; the words carry the meaning.
+      const heading = within(region).getByRole('heading', {
+        name: 'Updates until 10 December 2027',
+      })
+      expect(heading.querySelector('svg')).toHaveAttribute(
+        'aria-hidden',
+        'true'
+      )
+    })
+
+    it('says how long is left beside when Renew opens', () => {
+      renderPanel({
+        term: {
+          ...open,
+          renewOpen: false,
+          canRenew: false,
+          left: '6 months left',
+        },
+      })
+      const region = screen.getByRole('region', { name: 'Updates' })
+      expect(within(region).getByText('6 months left')).toBeInTheDocument()
       expect(
-        screen.getByText('You can renew from 11 October 2027.')
+        within(region).getByText('renew from 11 October 2027')
       ).toBeInTheDocument()
+    })
+
+    it('says renewal is open once Renew can be pressed', () => {
+      renderPanel({ term: { ...open, left: '21 days left' } })
+      const region = screen.getByRole('region', { name: 'Updates' })
+      expect(within(region).getByText('21 days left')).toBeInTheDocument()
+      expect(within(region).getByText('renewal is open')).toBeInTheDocument()
+      expect(screen.queryByText(/renew from/)).toBeNull()
+    })
+
+    it('does not call renewal open when there is nothing to press', () => {
+      // No price, and a price with no renewal product to charge it on.
+      for (const over of [{ price: null }, {}]) {
+        renderPanel({ term: { ...open, ...over, canRenew: false } })
+        expect(screen.queryByText('renewal is open')).toBeNull()
+        expect(screen.queryByText(/renew from/)).toBeNull()
+        expect(screen.getByText('Get in touch to renew.')).toBeInTheDocument()
+        cleanup()
+      }
+    })
+
+    it('does not say to renew on an ended license with nothing to press', () => {
+      for (const term of [
+        { ...open, ended: true, canRenew: false },
+        { ...open, ended: true, selfRenew: false, canRenew: false },
+      ]) {
+        renderPanel({ term })
+        updatesDate('Updates ended on', '10 December 2027')
+        expect(screen.queryByText('renew to get updates back')).toBeNull()
+        expect(screen.getByText('Get in touch to renew.')).toBeInTheDocument()
+        cleanup()
+      }
+    })
+
+    it('leaves no empty hint row when there is nothing to hint', () => {
+      // No time left passed in, and no renewal to name: Enterprise.
+      renderPanel({
+        license: { tier: 'enterprise' },
+        term: { ...open, selfRenew: false, renewOpen: false, canRenew: false },
+      })
+      const time = updatesDate('Updates until', '10 December 2027')
+      // The heading is followed straight by the rule above the sentences.
+      expect(time.closest('h2').nextElementSibling).toHaveClass('border-dashed')
+    })
+
+    it('marks an ended date and says what renewing gives back, with no time left', () => {
+      // A count that came along anyway is not shown: nothing is left.
+      renderPanel({ term: { ...open, ended: true, left: '3 days left' } })
+      const time = updatesDate('Updates ended on', '10 December 2027')
+      expect(time.parentElement).toHaveClass('text-red-700')
+      expect(screen.getByText('renew to get updates back')).toBeInTheDocument()
+      // Inside the panel only: the usage card has its own "developers left".
+      const region = screen.getByRole('region', { name: 'Updates' })
+      expect(within(region).queryByText(/ left$/)).toBeNull()
+      expect(screen.queryByText('renewal is open')).toBeNull()
+    })
+
+    it('keeps a running date in the heading colour', () => {
+      renderPanel({ term: open })
+      const time = updatesDate('Updates until', '10 December 2027')
+      expect(time.parentElement).toHaveClass('text-zinc-900')
+      expect(time.parentElement).not.toHaveClass('text-red-700')
     })
 
     it('says updates ended, keeps the key, offers Renew and hides Move to Team and the add form', () => {
@@ -841,7 +946,7 @@ describe('LicensePanel Enterprise', () => {
         upgrade: { cost: 500, seats: 5, accounts: 3 },
       })
       expect(
-        screen.getByText('Updates ended on 10 December 2027.')
+        updatesDate('Updates ended on', '10 December 2027')
       ).toBeInTheDocument()
       expect(
         screen.getByRole('button', { name: 'Renew · $199.00' })
@@ -951,7 +1056,7 @@ describe('LicensePanel Enterprise', () => {
         renewed: '2026-12-10T15:00:00.000Z',
       })
       expect(
-        screen.getByText('Updates ended on 10 December 2027.')
+        updatesDate('Updates ended on', '10 December 2027')
       ).toBeInTheDocument()
       expect(
         screen.getByRole('button', { name: 'Renew · $199.00' })
@@ -962,7 +1067,7 @@ describe('LicensePanel Enterprise', () => {
     it('never says Renewed inside the renew window, whatever ?renewed= holds', () => {
       renderPanel({ term: open, renewed: '2026-12-10T15:00:00.000Z' })
       expect(
-        screen.getByText('Updates until 10 December 2027.')
+        updatesDate('Updates until', '10 December 2027')
       ).toBeInTheDocument()
       expect(
         screen.getByRole('button', { name: 'Renew · $199.00' })
@@ -992,7 +1097,7 @@ describe('LicensePanel Enterprise', () => {
       ]) {
         renderPanel({ term: { ...open, ended: true, ...over } })
         expect(
-          screen.getByText('Updates ended on 10 December 2027.')
+          updatesDate('Updates ended on', '10 December 2027')
         ).toBeInTheDocument()
         expect(screen.getByText('Get in touch to renew.')).toBeInTheDocument()
         expect(
@@ -1010,7 +1115,7 @@ describe('LicensePanel Enterprise', () => {
     it('shows the UTC date for an end instant near midnight', () => {
       renderPanel({ term: { ...open, until: '2027-12-10T23:30:00.000Z' } })
       expect(
-        screen.getByText('Updates until 10 December 2027.')
+        updatesDate('Updates until', '10 December 2027')
       ).toBeInTheDocument()
     })
 
@@ -1024,6 +1129,7 @@ describe('LicensePanel Enterprise', () => {
     it('shows nothing about a term for Lite', () => {
       renderPanel({ license: { tier: 'lite' }, term: null })
       expect(screen.queryByText(/Updates until/)).toBeNull()
+      expect(screen.queryByRole('region', { name: 'Updates' })).toBeNull()
     })
 
     it('asks an Enterprise owner to get in touch to renew', () => {
@@ -1039,6 +1145,10 @@ describe('LicensePanel Enterprise', () => {
       })
       expect(screen.getByText('Get in touch to renew.')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /Renew/ })).toBeNull()
+      // Renewal is by hand there, so the panel names no opening date.
+      updatesDate('Updates until', '10 December 2027')
+      expect(screen.queryByText(/renew from/)).toBeNull()
+      expect(screen.queryByText('renewal is open')).toBeNull()
     })
   })
 })
