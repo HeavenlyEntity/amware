@@ -8,6 +8,12 @@ export const metadata = withSocialImage(
     title: 'Speaking',
     description:
       "I've spoken at events all around the world and been interviewed for many podcasts.",
+    /* Kept reachable by URL, hidden from search until it lists real talks. */
+    robots: {
+      index: false,
+      follow: false,
+      googleBot: { index: false, follow: false, noimageindex: true },
+    },
   },
   'speaking'
 )
