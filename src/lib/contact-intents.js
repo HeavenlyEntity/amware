@@ -9,12 +9,12 @@ export const RED_FLAGS_SUBJECT = 'Red Flags checklist'
    join the Leads list. */
 export const AI_SEARCH_CHECKLIST_SUBJECT = 'AI search checklist'
 
-/* The free 15-minute intro call, the same event the consulting rows'
+/* The free 30-minute intro call, the same event the consulting rows'
    booking_url points at (Cal.com, set up 2026-11-13). */
 export const INTRO_CALL_URL = 'https://cal.com/amware/intro-call'
 
-/* The Build & support side's own free intro call (Cal.com, set up
-   2026-11-13): its own questions, kept apart from the consulting call, and
+/* The Build & support side's own free intro call, 15 minutes (Cal.com, set
+   up 2026-11-13): its own questions, kept apart from the consulting call, and
    the link the Build & support rows' booking_url points at. */
 export const BUILD_INTRO_CALL_URL = 'https://cal.com/amware/build-intro-call'
 

@@ -85,7 +85,7 @@ describe('ServicesPage', () => {
     expect(container).not.toHaveTextContent('one-time payment')
     // Under the hero button, and again on each card and the band.
     expect(
-      screen.getAllByText('Intro call · 15 min · free').length
+      screen.getAllByText('Intro call · 30 min · free').length
     ).toBeGreaterThan(1)
     expect(container).not.toHaveTextContent(/60 minutes/i)
     expect(
@@ -124,7 +124,7 @@ describe('ServicesPage', () => {
     })
     expect(notes).toHaveLength(1)
     expect(notes[0]).toHaveTextContent(
-      'Every retainer starts with a free 15-minute call.'
+      'Every retainer starts with a free 30-minute call.'
     )
     expect(notes[0]).toHaveTextContent('Turn Website Visitors Into Buyers')
     const card = container.querySelector('li#fractional-cto')

@@ -7,7 +7,7 @@ export const DIAGNOSTIC = {
   meta: {
     title: 'Codebase Diagnostic',
     description:
-      'A senior engineer reads your app and tells you, in plain English, what is costing you users, what is unsafe, and what to fix first. It starts with a free 15-minute call.',
+      'A senior engineer reads your app and tells you, in plain English, what is costing you users, what is unsafe, and what to fix first. It starts with a free 30-minute call.',
   },
   hero: {
     eyebrow: '// SERVICES · CODEBASE DIAGNOSTIC',
@@ -50,13 +50,13 @@ export const DIAGNOSTIC = {
     steps: [
       {
         day: 'Step 1',
-        effort: '15 min · free',
+        effort: '30 min · free',
         title: 'Intro call.',
         body: 'A quick hello. You tell me what the app does and what keeps breaking.',
         artifact: {
           kind: 'rows',
           title: 'Intro call',
-          meta: '15 min · free',
+          meta: '30 min · free',
           rows: [
             {
               mark: '01',

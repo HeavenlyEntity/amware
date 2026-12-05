@@ -41,7 +41,7 @@ import {
    The retainer tiers are the real ones as of 2026-09-09, confirmed by Alec.
    Since 2026-11-12 they quote no price anywhere in public (owner decision):
    the scope and the figure are settled on the strategy call. Since
-   2026-11-13 both calls are free: each card books the 15-minute intro call,
+   2026-11-13 both calls are free: each card books the 30-minute intro call,
    and the free ebook box above its button shows what booking earns. The Payload rows
    still hold the prices for the checkout and Creem's records.
 

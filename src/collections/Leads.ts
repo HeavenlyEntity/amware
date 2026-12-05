@@ -90,7 +90,7 @@ export const Leads: CollectionConfig = {
               type: 'select',
               required: true,
               options: [
-                { label: 'Intro (15 min)', value: 'intro' },
+                { label: 'Intro call', value: 'intro' },
                 { label: 'Strategy (45 min)', value: 'strategy' },
                 { label: 'Other', value: 'other' },
               ],

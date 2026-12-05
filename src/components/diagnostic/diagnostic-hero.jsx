@@ -11,7 +11,7 @@ import { Arrowed, SlashEyebrow } from './diagnostic-sections'
  * `lg`).
  *
  * The only action is the free intro call, inside IntroCallTerms so the
- * "Intro call · 15 min · free" line reads as it does on /services. No price
+ * "Intro call · 30 min · free" line reads as it does on /services. No price
  * and no deposit checkout: the deposit is taken after the strategy call,
  * from a page of its own.
  *

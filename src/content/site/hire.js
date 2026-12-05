@@ -71,7 +71,7 @@ export const HIRE = {
     {
       term: 'Start',
       detail:
-        'Book a 15-minute intro call, then a 30-day technology diagnostic. The retainer is shaped by that diagnostic and the roadmap.',
+        'Book a 30-minute intro call, then a 30-day technology diagnostic. The retainer is shaped by that diagnostic and the roadmap.',
     },
     { term: 'Reply time', detail: '24-48 hours' },
   ],

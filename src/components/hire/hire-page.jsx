@@ -499,7 +499,7 @@ function Contact() {
     >
       <div className="relative max-w-xl">
         <h2 id="hire-contact" style={display} className={h2}>
-          Book a 15-minute intro call
+          Book a 30-minute intro call
         </h2>
         <p className="mt-4 text-base leading-7 text-zinc-600 dark:text-zinc-400">
           Email{' '}

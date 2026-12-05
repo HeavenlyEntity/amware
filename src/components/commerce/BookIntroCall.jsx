@@ -3,7 +3,7 @@
 import { BookCallButton } from '@/components/commerce/BookCallButton'
 
 /* "Book Intro Call": the one booking action on the hiring pages. It opens
-   the 15-minute intro call in the Cal.com popup, and is a plain link to the
+   the 30-minute intro call in the Cal.com popup, and is a plain link to the
    same event (new tab) whenever the embed has not loaded. */
 
 export const INTRO_CALL_LINK = 'amware/intro-call'
