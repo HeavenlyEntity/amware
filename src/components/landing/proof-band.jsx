@@ -78,7 +78,15 @@ function Tile({ fact, index }) {
       )}
     >
       <p
-        className={cn('amw-kicker relative', fact.featured && 'text-white/85')}
+        /* `.amw-kicker` sets its own muted colour, which beats a utility and
+           left this label grey on the teal tile; the featured tile spells
+           the same type out with white ink instead. */
+        className={cn(
+          'relative',
+          fact.featured
+            ? 'amw-mono text-[0.6875rem] uppercase tracking-[0.14em] text-white/90'
+            : 'amw-kicker'
+        )}
       >
         {fact.kicker}
       </p>
