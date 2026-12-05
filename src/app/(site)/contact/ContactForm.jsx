@@ -10,7 +10,11 @@ import { GitHubIcon, LinkedInIcon, TwitterIcon } from '@/components/SocialIcons'
 import { SectionEyebrow } from '@/components/landing/section-eyebrow'
 import { ContactCaptcha } from '@/components/ContactCaptcha'
 import { useContactSubmit } from './use-contact-submit'
-import { IntroCallPill, RESUME_HREF } from '@/components/landing/hire-actions'
+import {
+  IntroCallPill,
+  ResumePdfLink,
+  ResumeTextLink,
+} from '@/components/landing/hire-actions'
 
 /* Contact page in the "minimal" landing template's grammar: a centred
    section header, soft muted panels, template-style inputs, and the
@@ -201,14 +205,9 @@ export default function ContactForm({ topic = 'default', initialSubject }) {
                 </p>
                 <p className="text-zinc-600 dark:text-zinc-400">
                   Recruiters and agencies: my resume is{' '}
-                  <a
-                    className="text-[var(--amw-accent-ink)] underline underline-offset-4"
-                    href={RESUME_HREF}
-                    download
-                  >
-                    here
-                  </a>{' '}
-                  and the at-a-glance table is on{' '}
+                  <ResumeTextLink source="contact-page">here</ResumeTextLink> (
+                  <ResumePdfLink source="contact-page" />) and the at-a-glance
+                  table is on{' '}
                   <Link
                     className="text-[var(--amw-accent-ink)] underline underline-offset-4"
                     href="/hire"

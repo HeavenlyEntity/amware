@@ -117,7 +117,7 @@ function Header() {
           transition={{ duration: 0.8, delay: 1, ease: easeOut }}
         >
           <IntroCallPill source="/hire" />
-          <ResumeLink className="text-zinc-100" />
+          <ResumeLink source="hire-header" className="text-zinc-100" />
         </motion.div>
       </div>
     </header>
@@ -499,7 +499,7 @@ function Contact() {
       </div>
       <div className="relative flex flex-col items-stretch gap-4 sm:flex-row md:flex-col">
         <IntroCallPill source="/hire contact block" />
-        <ResumeLink />
+        <ResumeLink source="hire-contact" />
       </div>
     </section>
   )

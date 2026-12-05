@@ -79,6 +79,7 @@ export interface Config {
     purchases: Purchase
     licenses: License
     leads: Lead
+    'resume-downloads': ResumeDownload
     'payload-kv': PayloadKv
     'payload-locked-documents': PayloadLockedDocument
     'payload-preferences': PayloadPreference
@@ -100,6 +101,9 @@ export interface Config {
     purchases: PurchasesSelect<false> | PurchasesSelect<true>
     licenses: LicensesSelect<false> | LicensesSelect<true>
     leads: LeadsSelect<false> | LeadsSelect<true>
+    'resume-downloads':
+      | ResumeDownloadsSelect<false>
+      | ResumeDownloadsSelect<true>
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
     'payload-locked-documents':
       | PayloadLockedDocumentsSelect<false>
@@ -652,6 +656,20 @@ export interface ContactSubmission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume-downloads".
+ */
+export interface ResumeDownload {
+  id: number
+  format: 'docx' | 'pdf'
+  /**
+   * Which link was clicked, for example home-hero.
+   */
+  source?: string | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "purchases".
  */
 export interface Purchase {
@@ -993,6 +1011,10 @@ export interface PayloadLockedDocument {
         relationTo: 'leads'
         value: number | Lead
       } | null)
+    | ({
+        relationTo: 'resume-downloads'
+        value: number | ResumeDownload
+      } | null)
   globalSlug?: string | null
   user: {
     relationTo: 'users'
@@ -1312,6 +1334,16 @@ export interface ContactSubmissionsSelect<T extends boolean = true> {
   subject?: T
   message?: T
   status?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume-downloads_select".
+ */
+export interface ResumeDownloadsSelect<T extends boolean = true> {
+  format?: T
+  source?: T
   updatedAt?: T
   createdAt?: T
 }

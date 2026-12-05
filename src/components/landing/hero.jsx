@@ -234,7 +234,7 @@ export function Hero() {
           className="mt-10 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center md:justify-center"
         >
           <IntroCallPill source="the homepage hero" />
-          <ResumeLink />
+          <ResumeLink source="home-hero" />
         </motion.div>
         <motion.p
           initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
