@@ -34,8 +34,10 @@ export const HIRE = {
     },
   ],
 
-  /* The Contact, Resume and Profiles rows carry links, so the page renders
-     them itself after these. */
+  /* Facts only. Contact, the resume and how an engagement starts are not
+     rows here: the header and the contact block carry the first two, and
+     the first 90 days section covers the third. The page adds one more
+     row itself, Profiles, because it renders icons. */
   glance: [
     {
       term: 'Roles',
@@ -68,11 +70,6 @@ export const HIRE = {
     },
     { term: 'Work authorization', detail: 'US Citizen' },
     { term: 'Rates', detail: 'Depend on scope' },
-    {
-      term: 'Start',
-      detail:
-        'Book a 30-minute intro call, then a 30-day technology diagnostic. The retainer is shaped by that diagnostic and the roadmap.',
-    },
     { term: 'Reply time', detail: '24-48 hours' },
   ],
 

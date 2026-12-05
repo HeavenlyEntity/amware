@@ -6,11 +6,7 @@ import { useCallback, useId, useRef, useState } from 'react'
 import { useReducedMotion } from '@/components/AccessibilityProvider'
 import Dither from '@/components/react-bits/dither'
 import { HERO_DITHER } from '@/components/dither-presets'
-import {
-  IntroCallPill,
-  RESUME_HREF,
-  ResumeLink,
-} from '@/components/landing/hire-actions'
+import { IntroCallPill, ResumeLink } from '@/components/landing/hire-actions'
 import { SectionEyebrow } from '@/components/landing/section-eyebrow'
 import { HIRE } from '@/content/site/hire'
 import { GitHubIcon, LinkedInIcon } from '@/components/SocialIcons'
@@ -178,34 +174,6 @@ function Glance() {
               <dd className={dd}>{item.detail}</dd>
             </div>
           ))}
-          <div className={row}>
-            <dt className={dt}>Contact</dt>
-            <dd className={dd}>
-              Book Intro Call opens the calendar on this page. Email{' '}
-              <a
-                className={cn(link, 'break-words')}
-                href={`mailto:${contact.email}`}
-              >
-                {contact.email}
-              </a>
-              . Phone{' '}
-              <a
-                className={cn(link, 'whitespace-nowrap')}
-                href={contact.phoneHref}
-              >
-                {contact.phone}
-              </a>
-              .
-            </dd>
-          </div>
-          <div className={row}>
-            <dt className={dt}>Resume</dt>
-            <dd className={dd}>
-              <a className={link} href={RESUME_HREF} download>
-                Download the public AMWARE resume (PDF)
-              </a>
-            </dd>
-          </div>
           <div className={row}>
             <dt className={dt}>Profiles</dt>
             <dd className={dd}>
