@@ -143,10 +143,12 @@
 }
 /* On a phone the years used to wrap into two uneven rows of 36px chips, with
    the rail over the first row only and half of them on the bright side of
-   the dither. Below 760px the timeline turns on its side instead: one rail
+   the dither. Below 1024px the timeline turns on its side instead: one rail
    down the left, a year per row, its builds beside it at a full 44px tap
-   size, all on the same dark glass as the stat tiles so every label reads. */
-@media (max-width: 760px) {
+   size, all on the same dark glass as the stat tiles so every label reads.
+   It holds through tablet widths too: seven year columns only have room for
+   the busy years (three and five builds) from 1024px up. */
+@media (max-width: 1023px) {
   .pj-line {
     margin-top: 32px;
     padding: 8px 16px;
