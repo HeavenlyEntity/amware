@@ -2,7 +2,6 @@
 
 import { useReducedMotion } from '@/components/AccessibilityProvider'
 
-import { ChevronRight } from 'lucide-react'
 import { motion } from 'motion/react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -21,18 +20,27 @@ import coverChamoji from '@/images/projects/chamoji-cover.webp'
 import coverWindstone from '@/images/projects/windstone-cover.png'
 import siteFuriousFroth from '@/images/photos/furious-froth-site.webp'
 import { useMediaQuery } from '@/hooks/use-client-value'
+import { IntroCallPill, ResumeLink } from './hire-actions'
+import { EmployerMarks } from './employer-marks'
 
 const DitherCursor = dynamic(() => import('./dither-cursor'), { ssr: false })
 
-/* Ported from the "minimal" landing template (components/hero.tsx):
-   letter-by-letter blur-in headline, a subtext with highlighted phrases,
-   a rotating ring of cards fading out under a mask, then a second
-   headline and the single primary action. The cards are the project
-   covers; the dither cursor only renders on desktop while the headline
-   is in view, and never under reduced motion. */
+/* Layout from the "minimal" landing template (components/hero.tsx), copy
+   from the hiring messaging plan: a role-first headline that blurs in letter
+   by letter, the positioning line with the two lanes highlighted, the intro
+   call and resume actions, the rotating ring of project covers, then who
+   Alec is and where he has shipped. The dither cursor only renders on
+   desktop while the headline is in view, and never under reduced motion. */
 
 const easeOut = [0.16, 1, 0.3, 1]
-const headlineText = 'Let’s Build Something Great'
+const headlineText = 'Fractional CTO for the software your business runs on'
+
+const roles = [
+  'Fractional CTO',
+  'Interim VP Engineering',
+  'Contract and part-time',
+  'Phoenix, 9am-5pm MST',
+]
 
 /* Words with their letters and the index of their first letter in the
    whole line, so the stagger runs across the sentence, not per word. */
@@ -77,11 +85,15 @@ const carouselCards = cardData.map((card, index) => ({
   ),
 }))
 
+/* Inline, not inline-block: a highlighted phrase longer than a phone line
+   must wrap like the sentence around it, each line keeping its own padded
+   box, with the full stop staying on the last word. The pill shape is for
+   widths where the phrase fits on one line. */
 function Highlight({ children, pill = false }) {
   return (
     <span
-      className={`bg-[var(--amw-accent-soft)] inline-block px-2 py-0.5 leading-10 text-zinc-900 dark:text-zinc-50 ${
-        pill ? 'rounded-full px-4' : 'rounded-md'
+      className={`bg-[var(--amw-accent-soft)] box-decoration-clone px-2 py-1 text-zinc-900 dark:text-zinc-50 ${
+        pill ? 'rounded-md md:rounded-full md:px-4' : 'rounded-md'
       }`}
     >
       {children}
@@ -160,7 +172,7 @@ export function Hero() {
         </p>
         <h1
           style={{ fontFamily: 'Layer, sans-serif' }}
-          className="mb-8 text-5xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-50 md:text-8xl lg:text-8xl"
+          className="mx-auto mb-8 max-w-5xl text-[length:clamp(2rem,1.1rem_+_4.4vw,4.5rem)] font-bold leading-[1.05] tracking-tighter text-zinc-900 dark:text-zinc-50"
         >
           <span className="sr-only">{headlineText}</span>
           {/* Letters animate one by one, but a line may only break between
@@ -186,7 +198,7 @@ export function Hero() {
                       animate={{ opacity: 1, filter: 'blur(0px)' }}
                       transition={{
                         duration: 0.4,
-                        delay: (word.start + c) * 0.03,
+                        delay: (word.start + c) * 0.018,
                         ease: 'easeOut',
                       }}
                       className="inline-block"
@@ -207,12 +219,41 @@ export function Hero() {
             delay: 0.8,
             ease: 'easeOut',
           }}
-          className="leading-12 mx-auto mt-6 max-w-xl text-2xl tracking-tight text-zinc-600 dark:text-zinc-400 md:text-3xl"
+          className="mx-auto mt-6 max-w-3xl text-[length:clamp(1.125rem,0.95rem_+_0.85vw,1.5rem)] leading-[1.8] tracking-tight text-zinc-600 dark:text-zinc-400"
         >
-          <Highlight>Ship faster</Highlight> &amp;{' '}
-          <Highlight pill>scale smarter</Highlight> on{' '}
-          <Highlight>battle-tested</Highlight> foundations from a two-time
-          founder and fractional CTO.
+          I help founders and operators modernize the software their business
+          runs on, whether it&rsquo;s <Highlight>the SaaS they sell</Highlight>{' '}
+          or{' '}
+          <Highlight pill>the internal platform their team lives in</Highlight>.
+        </motion.p>
+
+        <motion.div
+          initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 1, ease: easeOut }}
+          className="mt-10 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center md:justify-center"
+        >
+          <IntroCallPill source="the homepage hero" />
+          <ResumeLink />
+        </motion.div>
+        <motion.p
+          initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 1.15, ease: easeOut }}
+          className="mt-6 md:text-center"
+        >
+          <Link
+            href="/hire"
+            className="text-[var(--amw-accent-ink)] min-h-11 focus-visible:outline-[var(--amw-accent-ink)] group inline-flex items-center gap-1.5 text-[15px] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            For hiring managers and recruiters
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
+            >
+              →
+            </span>
+          </Link>
         </motion.p>
       </div>
 
@@ -247,39 +288,31 @@ export function Hero() {
       </div>
 
       <motion.div
-        className="relative z-10 flex flex-col items-center px-6 pb-24 text-center"
-        initial={{ opacity: 0, y: 40 }}
+        className="relative z-10 mx-auto w-full max-w-5xl pb-24"
+        initial={reduceMotion ? false : { opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.5 }}
+        viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.8, ease: easeOut }}
       >
-        <h2
-          style={{ fontFamily: 'Layer, sans-serif' }}
-          className="max-w-3xl text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-5xl lg:text-6xl"
-        >
-          Turn Hard-Won Lessons <br />
-          Into Shipped Product
-        </h2>
-        <motion.div
-          className="mt-8 inline-flex w-full sm:w-auto"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.6, ease: easeOut, delay: 0.2 }}
-        >
-          <Link
-            href="/products"
-            className="bg-[var(--amw-accent)] text-zinc-950 group inline-flex w-full items-center justify-center gap-3 rounded-md py-3 pl-5 pr-3 font-medium no-underline shadow-lg transition-all duration-500 ease-out hover:rounded-[50px] hover:shadow-xl sm:w-auto"
-          >
-            <span>Browse Boilerplates</span>
-            <span className="text-zinc-950 flex h-10 w-10 items-center justify-center rounded-full bg-white transition-all duration-300 group-hover:scale-110 dark:bg-zinc-900 dark:text-zinc-50">
-              <ChevronRight
-                className="relative left-px h-4 w-4"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
-        </motion.div>
+        <ul className="flex flex-wrap gap-2">
+          {roles.map((role, index) => (
+            <li
+              key={role}
+              className={`amw-chip ${index === 0 ? 'amw-chip--accent' : ''}`}
+            >
+              {role}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 max-w-3xl text-base leading-7 text-zinc-700 dark:text-zinc-300 md:text-lg md:leading-8">
+          I am Alec Mingione. I am CTO of EdenKode, where I lead 20+ employees
+          and contractors and own a technology budget of up to $650K. Before
+          that I spent 4.5 years at NewGen Business Solutions and shipped
+          enterprise software at Charles Schwab. I clear technical debt, set up
+          release automation and give your AI roadmap a plan, starting with a
+          30-day technology diagnostic.
+        </p>
+        <EmployerMarks className="border-[var(--amw-line)] mt-10 border-t border-dashed pt-10" />
       </motion.div>
     </section>
   )

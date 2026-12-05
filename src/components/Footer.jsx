@@ -35,6 +35,7 @@ const catalogLinks = [
 
 const companyLinks = [
   { label: 'About', href: '/about' },
+  { label: 'For hiring managers', href: '/hire' },
   { label: 'Uses', href: '/uses' },
   { label: 'Contact', href: '/contact' },
 ]
@@ -137,12 +138,14 @@ function FooterCard() {
               <div>
                 <h3 className="mb-1 font-semibold">Phoenix, Arizona</h3>
                 <p className="text-zinc-950/70">
-                  Fractional CTO, engineer, and founder
+                  Fractional CTO and interim engineering leader
                   <br />
                   Working with teams everywhere, remote first
                   <br />
                   <span className="amw-mono text-sm">
-                    Mon to Fri, 9:00 am to 6:00 pm (MST)
+                    Mon to Fri, 9am to 5pm MST (Arizona, no daylight saving)
+                    <br />
+                    Replies within 24 to 48 hours
                   </span>
                 </p>
               </div>

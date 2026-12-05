@@ -5,6 +5,7 @@ import {
   EducationRecord,
   ExperienceRecord,
   PRIOR_EMPLOYERS,
+  VenturesRecord,
 } from '../service-records'
 
 const rows = (label) => {
@@ -21,11 +22,25 @@ describe('service records', () => {
     render(<ExperienceRecord />)
     const items = rows('Experience')
     expect(items).toHaveLength(8)
-    expect(items[0]).toHaveTextContent('AMWARE Technologies LLC')
-    expect(items[0]).toHaveTextContent('Founder & Fractional CTO')
-    expect(items[1]).toHaveTextContent('EdenKode')
-    expect(items[1]).toHaveTextContent('Chief Technology Officer')
+    expect(items[0]).toHaveTextContent('EdenKode')
+    expect(items[0]).toHaveTextContent('Chief Technology Officer')
+    expect(items[0]).toHaveTextContent('Apr 2025 - present')
+    expect(items[1]).toHaveTextContent('AMWARE Technologies LLC')
+    expect(items[1]).toHaveTextContent('Founder & Fractional CTO')
+    expect(items[1]).toHaveTextContent('Sep 2026 - present')
     expect(items[7]).toHaveTextContent('RL Canning (Honeywell)')
+  })
+
+  it('lists his own apps as ventures, with only the confirmed statuses', () => {
+    render(<VenturesRecord />)
+    const items = rows('Ventures')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent('Gearz')
+    expect(items[0]).toHaveTextContent('Pre-launch')
+    expect(items[1]).toHaveTextContent('Chamoji')
+    expect(items[1]).toHaveTextContent('Live beta')
+    expect(items[2]).toHaveTextContent('MiPi')
+    expect(items[2]).not.toHaveTextContent(/20\d\d/)
   })
 
   it('lists education in order, with a monogram where no logo exists', () => {

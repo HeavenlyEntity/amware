@@ -22,6 +22,7 @@ import ProfileCard from '@/components/react-bits/profile-card'
 import PhotoStrip from '@/components/about/photo-strip'
 import {
   ExperienceRecord,
+  VenturesRecord,
   EducationRecord,
   SkillsRecord,
   PRIOR_EMPLOYERS,
@@ -626,7 +627,7 @@ export default function AboutContent() {
 
       {/* Hero: copy on the container's left edge, the photo fan beside it. */}
       <header
-        className="amw-rise max-[1055px]:flex-col max-[1055px]:items-start max-[1055px]:gap-8 relative z-[1] mx-auto flex max-w-6xl items-center justify-between gap-12 px-6 pt-16 md:pt-24"
+        className="amw-rise max-[1055px]:flex-col max-[1055px]:items-start max-[1055px]:gap-8 sm:max-lg:px-12 lg:max-xl:px-24 relative z-[1] mx-auto flex max-w-6xl items-center justify-between gap-12 px-6 pt-16 md:pt-24"
         style={{ animationDelay: '0.35s' }}
       >
         <div className="min-w-0 flex-[0_1_30rem]">
@@ -640,8 +641,12 @@ export default function AboutContent() {
             Engineer. Architect. CTO.
           </h1>
           <p className="m-0 mt-4 max-w-[36rem] text-lg leading-[1.6] text-zinc-600 dark:text-zinc-400">
-            I am Alec Mingione, in Phoenix, Arizona. I build the systems, and
-            the businesses on top of them.
+            I am Alec Mingione, a fractional CTO in Phoenix, Arizona. I help
+            founders and operators modernize the software their business runs
+            on, the SaaS they sell or the internal platform their team lives in,
+            and I still read the code. I am also the founder of my own apps,
+            including Gearz (gearz.io), Chamoji, and MiPi. I coach business
+            owners and consumers who want a course.
           </p>
           {/* The proof, in the first viewport, read from the record below so
               the two can never disagree. */}
@@ -652,8 +657,10 @@ export default function AboutContent() {
         <PhotoStrip className="shrink-0" />
       </header>
 
-      {/* Story: the profile card beside the book. */}
-      <section className="relative z-[1] mx-auto max-w-6xl px-6 pb-32 pt-16">
+      {/* Story: the profile card beside the book. Every section here widens
+          its side padding between `sm` and `xl`, where the page frame sits
+          32px then 64px in and 24px alone would let text cross it. */}
+      <section className="sm:max-lg:px-12 lg:max-xl:px-24 relative z-[1] mx-auto max-w-6xl px-6 pb-32 pt-16">
         <div className="max-[1151px]:gap-12 max-[1055px]:flex-col max-[1055px]:items-center flex items-start justify-center gap-16">
           <aside
             className="amw-rise flex w-[272px] max-w-full shrink-0 flex-col gap-6 sm:w-80"
@@ -675,7 +682,7 @@ export default function AboutContent() {
                 iconUrl={crownMark.src}
                 backdropColor="#0b756c"
                 name="Alec Mingione"
-                title="Founder & Engineer"
+                title="Fractional CTO | CTO at EdenKode"
                 handle="AmwareDotDev"
                 status="Phoenix, Arizona"
                 statusColor="#3ce8ce"
@@ -723,7 +730,7 @@ export default function AboutContent() {
       </section>
 
       {/* Service record */}
-      <section className="relative z-[1] mx-auto max-w-6xl px-6 pb-24">
+      <section className="sm:max-lg:px-12 lg:max-xl:px-24 relative z-[1] mx-auto max-w-6xl px-6 pb-24">
         <Eyebrow>
           <span aria-hidden="true">{'// SEC.01 / '}</span>Service record
         </Eyebrow>
@@ -734,7 +741,10 @@ export default function AboutContent() {
           The Record Behind the Playbook
         </h2>
         <div className="min-[901px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] mt-12 grid grid-cols-1 items-start gap-12">
-          <ExperienceRecord />
+          <div className="flex flex-col gap-10">
+            <ExperienceRecord />
+            <VenturesRecord />
+          </div>
           <div className="flex flex-col gap-10">
             <EducationRecord />
             <SkillsRecord />
@@ -744,7 +754,7 @@ export default function AboutContent() {
       </section>
 
       {/* Ways in */}
-      <section className="relative z-[1] mx-auto max-w-6xl px-6 pb-32">
+      <section className="sm:max-lg:px-12 lg:max-xl:px-24 relative z-[1] mx-auto max-w-6xl px-6 pb-32">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {[
             {
