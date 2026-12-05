@@ -30,22 +30,27 @@ export function IntroCallPill({ source, className }) {
   )
 }
 
-/* "Download CV" hands over the Word file, the format applicant tracking
-   systems read most reliably, with the PDF one small link away. Each click
-   is counted by format and by `source`, the placement of this link. */
+/* One outlined control in two parts. "Download CV" hands over the Word
+   file, the format applicant tracking systems read most reliably; the
+   "PDF" part beside it, past a divider, gives the same words as a PDF.
+   Each click is counted by format and by `source`, where this control sits. */
+const segment =
+  'min-h-11 inline-flex items-center justify-center py-3 font-medium no-underline transition-colors duration-300 hover:bg-[var(--amw-accent-soft)] hover:text-[var(--amw-accent-ink)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--amw-accent-ink)]'
+
 export function ResumeLink({ source, className, children = 'Download CV' }) {
   return (
-    <span className="flex items-center gap-1 sm:inline-flex">
+    <span
+      className={cn(
+        'border-[var(--amw-line-strong)] hover:border-[var(--amw-accent)] flex items-stretch overflow-hidden rounded-md border text-zinc-900 transition-colors duration-300 dark:text-zinc-100 sm:inline-flex',
+        className
+      )}
+    >
       <a
         href={RESUME_FILES.docx}
         download
         title="Word document (.docx)"
         onClick={() => trackResumeDownload('docx', source)}
-        className={cn(
-          'border-[var(--amw-line-strong)] hover:border-[var(--amw-accent)] hover:text-[var(--amw-accent-ink)] min-h-11 group inline-flex flex-1 items-center justify-center gap-2.5 rounded-md border px-5 py-3 font-medium text-zinc-900 no-underline transition-colors duration-300 active:scale-[0.98] dark:text-zinc-100 sm:flex-none',
-          focusRing,
-          className
-        )}
+        className={cn(segment, 'group flex-1 gap-2.5 pl-5 pr-4 sm:flex-none')}
       >
         <Download
           className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none"
@@ -53,12 +58,18 @@ export function ResumeLink({ source, className, children = 'Download CV' }) {
         />
         <span>{children}</span>
       </a>
-      <ResumePdfLink
-        source={source}
-        className="min-h-11 inline-flex items-center rounded-md px-2 text-sm"
+      <a
+        href={RESUME_FILES.pdf}
+        download
+        title="PDF"
+        onClick={() => trackResumeDownload('pdf', source)}
+        className={cn(
+          segment,
+          'amw-mono border-[var(--amw-line-strong)] border-l px-4 text-xs tracking-[0.08em]'
+        )}
       >
         <span className="sr-only">Download CV as </span>PDF
-      </ResumePdfLink>
+      </a>
     </span>
   )
 }
