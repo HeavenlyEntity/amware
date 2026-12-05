@@ -35,6 +35,7 @@ const catalogLinks = [
 
 const companyLinks = [
   { label: 'About', href: '/about' },
+  { label: 'For hiring managers', href: '/hire' },
   { label: 'Uses', href: '/uses' },
   { label: 'Contact', href: '/contact' },
 ]

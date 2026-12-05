@@ -136,7 +136,9 @@ export function TwoLanes() {
                 noFocus
               >
                 <p className="flex items-center gap-3">
-                  <span className="amw-num">{lane.tag}</span>
+                  <span className="amw-mono bg-[var(--amw-accent-soft)] text-[var(--amw-accent-ink)] min-w-7 inline-flex h-7 items-center justify-center rounded-md px-1.5 text-xs font-semibold">
+                    {lane.tag}
+                  </span>
                   <span className="amw-kicker">{lane.kicker}</span>
                 </p>
                 <h3 className="text-2xl font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
