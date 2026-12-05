@@ -287,8 +287,11 @@ export function Hero() {
         </div>
       </div>
 
+      {/* The page frame sits 32px in from the viewport from `sm` and 64px
+          from `lg`; the section's own 24px is not enough to clear it, so
+          this left-aligned block brings its own side padding. */}
       <motion.div
-        className="relative z-10 mx-auto w-full max-w-5xl pb-24"
+        className="relative z-10 mx-auto w-full max-w-5xl pb-24 sm:px-6 lg:px-14"
         initial={reduceMotion ? false : { opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
