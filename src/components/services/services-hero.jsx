@@ -33,13 +33,13 @@ export function ServicesHero({ booking }) {
 
         <div className="svc-hero-copy">
           <p
-            className="svc-rise mb-5 max-w-xl text-sm leading-6 text-zinc-300"
+            className="svc-rise text-[var(--amw-mut)] mb-5 max-w-xl text-sm leading-6"
             style={{ '--d': '.02s' }}
           >
             {SERVICES_PAGE.hire.lead}{' '}
             <Link
               href={SERVICES_PAGE.hire.href}
-              className="text-[#5eead4] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5eead4]"
+              className="text-[var(--amw-accent-ink)] focus-visible:outline-[var(--amw-accent-ink)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               {SERVICES_PAGE.hire.link}
               <span aria-hidden="true"> →</span>

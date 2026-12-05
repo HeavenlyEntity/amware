@@ -8,7 +8,7 @@ import { SectionEyebrow } from './section-eyebrow'
 
 /* Who Alec helps: one problem, drawn as a fork into the two lanes it shows
    up in. The fork is the point of the section, so it draws itself top to
-   bottom as the section enters, then a dot travels each branch on a loop.
+   bottom once as the section enters, and then holds still.
    Copy and proof lines are the messaging plan's (section 2a). */
 
 const easeOut = [0.16, 1, 0.3, 1]
@@ -53,23 +53,8 @@ function Fork({ drawn, reduce }) {
           <motion.span
             key={branch}
             {...draw(1.1, 'scaleY')}
-            className={`${line} relative h-7 w-px origin-top`}
-          >
-            {!reduce && drawn ? (
-              <motion.i
-                className="bg-[var(--amw-accent)] absolute -left-0.5 h-[5px] w-[5px] rounded-full"
-                initial={{ top: '0%', opacity: 0 }}
-                animate={{ top: ['0%', '100%'], opacity: [0, 1, 1, 0] }}
-                transition={{
-                  duration: 1.8,
-                  delay: 1.8 + branch * 0.5,
-                  repeat: Infinity,
-                  repeatDelay: 0.6,
-                  ease: 'easeInOut',
-                }}
-              />
-            ) : null}
-          </motion.span>
+            className={`${line} h-7 w-px origin-top`}
+          />
         ))}
       </div>
     </div>
@@ -136,9 +121,6 @@ export function TwoLanes() {
                 noFocus
               >
                 <p className="flex items-center gap-3">
-                  <span className="amw-mono bg-[var(--amw-accent-soft)] text-[var(--amw-accent-ink)] min-w-7 inline-flex h-7 items-center justify-center rounded-md px-1.5 text-xs font-semibold">
-                    {lane.tag}
-                  </span>
                   <span className="amw-kicker">{lane.kicker}</span>
                 </p>
                 <h3 className="text-xl font-medium tracking-tight text-zinc-900 dark:text-zinc-50 md:text-2xl">

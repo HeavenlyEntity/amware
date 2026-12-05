@@ -5,7 +5,6 @@ import { motion } from 'motion/react'
 import { useCallback } from 'react'
 import { useReducedMotion } from '@/components/AccessibilityProvider'
 import { cn } from '@/lib/utils'
-import { SectionEyebrow } from './section-eyebrow'
 
 /* Proof a visitor can check, replacing the unlabeled "99.98% uptime" and
    "+38% traffic" readout the homepage used to carry. Four facts, each with
@@ -34,7 +33,7 @@ const facts = [
   {
     kicker: 'Chamoji',
     figure: 'Live beta',
-    copy: 'Chamoji is in live beta.',
+    copy: 'Open-source npm CLI and GitHub Action that turns git history into changelogs, semantic versions and GitHub releases.',
     link: { href: 'https://chamoji.dev', label: 'chamoji.dev' },
   },
   {
@@ -116,17 +115,20 @@ function Tile({ fact, index }) {
         href={fact.link.href}
         {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
         className={cn(
-          'amw-mono min-h-11 relative mt-auto inline-flex items-center gap-1.5 self-start text-xs tracking-[0.08em] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2',
+          /* A block, not a flex row: when the label wraps on a phone the
+             arrow follows the last word, not the far edge of the tile. */
+          'amw-mono relative mt-auto block self-start py-3 text-xs leading-5 tracking-[0.08em] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2',
           fact.featured
             ? 'text-white focus-visible:outline-white'
             : 'text-[var(--amw-accent-ink)] focus-visible:outline-[var(--amw-accent-ink)]'
         )}
       >
         {fact.link.label}
-        <span
-          aria-hidden="true"
-          className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
-        >
+        {/* Plain inline text after a non-breaking space, so the arrow stays
+            glued to the last word when the label wraps. (An inline-block
+            here is its own break point and dropped to a line by itself.) */}
+        <span aria-hidden="true">
+          {'\u00a0'}
           {external ? '↗' : '→'}
         </span>
       </LinkTag>
@@ -139,7 +141,6 @@ export function ProofBand() {
     <section className="px-6 py-16 md:py-32">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 md:mb-12">
-          <SectionEyebrow index="03" label="PROOF" />
           {/* TODO(Alec): the plan gives this band no heading. "Proof" is a
               plain placeholder; replace it with your own words. */}
           <h2

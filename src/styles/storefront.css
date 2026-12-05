@@ -173,7 +173,9 @@
 .amw-eyebrow {
   font-family: var(--amw-mono);
   font-size: 0.6875rem;
-  line-height: 1;
+  /* Not 1: a label that wraps on a phone needs air between its lines, or
+     wide-tracked capitals stack into a block. */
+  line-height: 1.7;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   /* Ink variant: meets AA at this size in light mode (the raw accent is 2.4:1). */
@@ -182,6 +184,7 @@
 .amw-kicker {
   font-family: var(--amw-mono);
   font-size: 0.6875rem;
+  line-height: 1.7;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--amw-mut);

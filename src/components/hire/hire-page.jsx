@@ -15,7 +15,11 @@ import { SectionEyebrow } from '@/components/landing/section-eyebrow'
 import { HIRE } from '@/content/site/hire'
 import { cn } from '@/lib/utils'
 
-/* /hire, to the messaging board: a dark dither header, the three pains as
+/* One small mono label on the header and one on the case study; every other
+   section is introduced by a plain heading or by nothing at all. A label
+   above every block reads as a template, not a page.
+
+   /hire, to the messaging board: a dark dither header, the three pains as
    full-width rows, the at-a-glance table, what Alec takes on and how he
    works, the first 90 days on a rail, the rescue case study, two
    employer-side quotes, the objections, and the contact block. Every word
@@ -29,8 +33,8 @@ const display = { fontFamily: 'Layer, sans-serif' }
    h2s on a narrow screen. */
 const h2 =
   'text-[length:clamp(1.5rem,1.15rem_+_1.75vw,2.25rem)] font-bold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50'
-const tag =
-  'amw-mono bg-[var(--amw-accent-soft)] text-[var(--amw-accent-ink)] inline-flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-xs font-semibold'
+const h3 =
+  'text-xl font-medium tracking-tight text-zinc-900 dark:text-zinc-50 md:text-2xl'
 const link =
   'text-[var(--amw-accent-ink)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--amw-accent-ink)]'
 
@@ -124,23 +128,21 @@ function Header() {
 function Pains() {
   return (
     <section aria-labelledby="hire-pains">
-      <SectionEyebrow index="01" label="SOUND FAMILIAR?" />
       <h2 id="hire-pains" className="sr-only">
         Problems I am brought in to fix
       </h2>
-      <ol className="border-[var(--amw-line)] mt-6 border-b border-dashed">
+      <ol className="border-[var(--amw-line)] border-b border-dashed">
         {HIRE.pains.map((row, index) => (
           <Rise
             as="li"
             key={row.pain}
             delay={index * 0.08}
-            className="border-[var(--amw-line)] hover:bg-[var(--amw-muted)] group -mx-4 grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-6 gap-y-3 rounded-xl border-t border-dashed px-4 py-7 transition-colors duration-300 md:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-8"
+            className="border-[var(--amw-line)] hover:bg-[var(--amw-muted)] group -mx-4 grid grid-cols-1 gap-x-6 gap-y-3 rounded-xl border-t border-dashed px-4 py-7 transition-colors duration-300 md:grid-cols-2 md:gap-x-10"
           >
-            <span className={tag}>{`0${index + 1}`}</span>
             <p className="group-hover:text-[var(--amw-accent-ink)] text-lg font-medium leading-7 tracking-tight text-zinc-900 transition-colors duration-300 dark:text-zinc-50 md:text-xl md:leading-8">
               {row.pain}
             </p>
-            <p className="col-start-2 text-[15px] leading-7 text-zinc-600 transition-transform duration-500 group-hover:translate-x-1.5 motion-reduce:transform-none dark:text-zinc-400 md:col-start-3">
+            <p className="text-[15px] leading-7 text-zinc-600 transition-transform duration-500 group-hover:translate-x-1.5 motion-reduce:transform-none dark:text-zinc-400">
               {row.proof}
             </p>
           </Rise>
@@ -162,8 +164,7 @@ function Glance() {
     'group-hover:bg-[var(--amw-accent-soft)] mt-2 rounded-md text-[15px] leading-7 text-zinc-800 transition-colors duration-300 dark:text-zinc-200 md:-my-1 md:mt-0 md:px-3 md:py-1'
   return (
     <section aria-labelledby="hire-glance">
-      <SectionEyebrow index="02" label="AT A GLANCE" />
-      <h2 id="hire-glance" className="sr-only">
+      <h2 id="hire-glance" style={display} className={h2}>
         At a glance
       </h2>
       <Rise className="bg-[var(--amw-muted)] mt-6 rounded-2xl px-5 py-2 sm:px-6 md:px-8">
@@ -230,8 +231,7 @@ function Work() {
   return (
     <section className="grid grid-cols-1 gap-12 md:grid-cols-2">
       <Rise>
-        <SectionEyebrow index="03" label="WHAT I TAKE ON" />
-        <h2 className="sr-only">What I take on</h2>
+        <h2 className={h3}>What I take on</h2>
         <ul className="mt-6 space-y-3">
           {HIRE.takeOn.map((item) => (
             <li
@@ -245,8 +245,7 @@ function Work() {
         </ul>
       </Rise>
       <Rise delay={0.1}>
-        <SectionEyebrow index="04" label="HOW I WORK" />
-        <h2 className="sr-only">How I work</h2>
+        <h2 className={h3}>How I work</h2>
         <ul className="mt-6 space-y-4">
           {HIRE.howIWork.map((item) => (
             <li
@@ -269,7 +268,6 @@ function Ninety() {
   const { phases, title } = HIRE.ninety
   return (
     <section aria-labelledby="hire-ninety">
-      <SectionEyebrow index="05" label="FIRST 90 DAYS" />
       <h2 id="hire-ninety" style={display} className={h2}>
         {title}
       </h2>
@@ -345,7 +343,7 @@ function CaseStudy() {
   const follow = useSpotlight()
   return (
     <section aria-labelledby="hire-case">
-      <SectionEyebrow index="06" label="CASE STUDY" />
+      <SectionEyebrow index="01" label="CASE STUDY" />
       {/* TODO(Alec): the plan gives the case study no heading. "The rescue"
           is a plain placeholder; replace it with your own words. */}
       <h2 id="hire-case" style={display} className={h2}>
@@ -388,11 +386,10 @@ function Voices({ voices }) {
   if (!voices.length) return null
   return (
     <section aria-labelledby="hire-voices">
-      <SectionEyebrow index="07" label="FROM PEOPLE I REPORTED TO" />
       <h2 id="hire-voices" className="sr-only">
         From people I reported to
       </h2>
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {voices.map((voice, index) => (
           <Rise
             as="figure"
@@ -469,7 +466,6 @@ function Questions() {
     >
       <div className="md:col-span-4">
         <div className="md:sticky md:top-28">
-          <SectionEyebrow index="08" label="QUESTIONS" />
           <h2 id="hire-faq" style={display} className={h2}>
             Before you book
           </h2>
@@ -502,7 +498,6 @@ function Contact() {
       )}
     >
       <div className="relative max-w-xl">
-        <SectionEyebrow index="09" label="CONTACT" />
         <h2 id="hire-contact" style={display} className={h2}>
           Book a 15-minute intro call
         </h2>
@@ -543,10 +538,8 @@ export function HirePage({ voices = [] }) {
         <Voices voices={voices} />
         <Questions />
         <Contact />
-        <p className="amw-kicker">
-          <span aria-hidden="true">{'STACK / '}</span>
-          <span className="sr-only">Stack: </span>
-          {HIRE.stack}
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Stack: {HIRE.stack}
         </p>
       </div>
     </div>
