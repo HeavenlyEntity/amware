@@ -17,6 +17,13 @@ export const SERVICES_PAGE = {
   /* TODO(alec): confirm the hero and band promises ("find what is costing
      you users, and fix it in that order", "find the riskiest problem
      first") and the tools the lede names. */
+  /* One line for the other audience, above the founder-facing hero: the
+     hiring manager or recruiter who landed here by mistake (plan 6.10). */
+  hire: {
+    lead: 'Looking for interim or contract engineering leadership for the software your business runs on?',
+    link: 'See For hiring managers',
+    href: '/hire',
+  },
   hero: {
     /* "SERVICES", not the board's "ENGAGEMENTS": the section below is
        already // SEC.01 / ENGAGEMENTS, and two eyebrows saying the same

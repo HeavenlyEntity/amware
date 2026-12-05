@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { SERVICES_PAGE } from '@/content/site/services-page'
 import { AsciiField } from './ascii-field'
 import { StrategyCallCta } from './strategy-call-cta'
@@ -31,6 +32,19 @@ export function ServicesHero({ booking }) {
         <div aria-hidden="true" className="svc-hero-scrim" />
 
         <div className="svc-hero-copy">
+          <p
+            className="svc-rise mb-5 max-w-xl text-sm leading-6 text-zinc-300"
+            style={{ '--d': '.02s' }}
+          >
+            {SERVICES_PAGE.hire.lead}{' '}
+            <Link
+              href={SERVICES_PAGE.hire.href}
+              className="text-[#5eead4] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5eead4]"
+            >
+              {SERVICES_PAGE.hire.link}
+              <span aria-hidden="true"> →</span>
+            </Link>
+          </p>
           <div className="svc-hero-meta svc-rise" style={{ '--d': '.05s' }}>
             <p className="svc-eyebrow">
               <span aria-hidden="true">{`// SEC.${eyebrow.index} / `}</span>

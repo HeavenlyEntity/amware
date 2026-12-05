@@ -10,6 +10,7 @@ import { GitHubIcon, LinkedInIcon, TwitterIcon } from '@/components/SocialIcons'
 import { SectionEyebrow } from '@/components/landing/section-eyebrow'
 import { ContactCaptcha } from '@/components/ContactCaptcha'
 import { useContactSubmit } from './use-contact-submit'
+import { IntroCallPill, RESUME_HREF } from '@/components/landing/hire-actions'
 
 /* Contact page in the "minimal" landing template's grammar: a centred
    section header, soft muted panels, template-style inputs, and the
@@ -33,8 +34,8 @@ const details = [
   },
   {
     icon: Clock,
-    title: 'Replies within two business days',
-    copy: 'Mon to Fri, 9:00 am to 6:00 pm (MST).',
+    title: 'Replies within 24 to 48 hours',
+    copy: 'Mon to Fri, 9am to 5pm MST (Arizona, no daylight saving).',
   },
   {
     icon: MessageSquare,
@@ -166,6 +167,58 @@ export default function ContactForm({ topic = 'default', initialSubject }) {
             </p>
             {copy.ack && <p className="amw-kicker mt-4">{copy.ack}</p>}
           </motion.div>
+
+          {/* The fast paths, above the form: the intro call, the address,
+              the hours, and the resume for recruiters. The phone number is
+              deliberately absent; it is on /hire only. */}
+          {topic === 'default' && (
+            <motion.div
+              className="bg-[var(--amw-muted)] mb-6 flex flex-col gap-6 rounded-2xl p-6 md:mb-8 md:flex-row md:items-center md:justify-between md:p-8"
+              {...fadeInUp}
+            >
+              <div className="space-y-2 text-base leading-7 text-zinc-700 dark:text-zinc-300">
+                <p>
+                  <span className="font-medium text-zinc-900 dark:text-zinc-50">
+                    Fastest:
+                  </span>{' '}
+                  Book Intro Call.
+                </p>
+                <p>
+                  Email{' '}
+                  <a
+                    className="text-[var(--amw-accent-ink)] underline underline-offset-4"
+                    href={'mailto:' + identity.email}
+                  >
+                    {identity.email}
+                  </a>
+                  .
+                </p>
+                <p>
+                  Hours: 9am-5pm Monday through Friday, Arizona time (MST). I
+                  reply within 24-48 hours.
+                </p>
+                <p className="text-zinc-600 dark:text-zinc-400">
+                  Recruiters and agencies: my resume is{' '}
+                  <a
+                    className="text-[var(--amw-accent-ink)] underline underline-offset-4"
+                    href={RESUME_HREF}
+                    download
+                  >
+                    here
+                  </a>{' '}
+                  and the at-a-glance table is on{' '}
+                  <Link
+                    className="text-[var(--amw-accent-ink)] underline underline-offset-4"
+                    href="/hire"
+                  >
+                    /hire
+                  </Link>
+                  .
+                </p>
+              </div>
+              <IntroCallPill source="the contact page" className="shrink-0" />
+            </motion.div>
+          )}
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
             {/* Details column */}
