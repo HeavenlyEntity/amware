@@ -63,7 +63,7 @@ function Header() {
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0b0f] via-[#0b0b0f]/90 to-[#0b0b0f]/40"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0b0f] via-[#0b0b0f]/95 to-[#0b0b0f]/80 md:via-[#0b0b0f]/90 md:to-[#0b0b0f]/40"
       />
       <div className="relative px-6 py-14 md:px-12 md:py-20">
         <p className="amw-eyebrow mb-6">

@@ -18,18 +18,18 @@ import oracle from '@/images/logos/oracle-wordmark.svg'
 
 const ink = 'brightness-0 dark:invert'
 const item =
-  'group/mark inline-flex items-center gap-3 opacity-70 transition duration-300 hover:-translate-y-0.5 hover:opacity-100 motion-reduce:transform-none'
+  'group/mark inline-flex shrink-0 items-center gap-3 opacity-70 transition duration-300 hover:-translate-y-0.5 hover:opacity-100 motion-reduce:transform-none'
 
 export function EmployerMarks({ className = '' }) {
   return (
     <ul
-      className={`flex flex-wrap items-center justify-center gap-x-10 gap-y-6 md:justify-between ${className}`}
+      className={`flex flex-wrap items-center justify-center gap-x-8 gap-y-6 lg:flex-nowrap lg:justify-between ${className}`}
     >
       <li className={item}>
         <Image
           src={schwab}
           alt="Charles Schwab"
-          className={`h-6 w-auto ${ink}`}
+          className={`h-5 w-auto ${ink}`}
           unoptimized
         />
       </li>
@@ -37,7 +37,7 @@ export function EmployerMarks({ className = '' }) {
         <Image
           src={honeywell}
           alt="Honeywell"
-          className={`h-5 w-auto ${ink} group-hover/mark:filter-none transition`}
+          className={`h-4 w-auto ${ink} group-hover/mark:filter-none transition`}
           unoptimized
         />
       </li>
@@ -45,7 +45,7 @@ export function EmployerMarks({ className = '' }) {
         <Image
           src={newgen}
           alt="NewGen Business Solutions"
-          className={`h-10 w-auto ${ink}`}
+          className={`h-9 w-auto ${ink}`}
           unoptimized
         />
       </li>
@@ -67,10 +67,10 @@ export function EmployerMarks({ className = '' }) {
         <Image
           src={oracle}
           alt="Oracle"
-          className={`h-3.5 w-auto ${ink} group-hover/mark:filter-none transition`}
+          className={`h-3 w-auto ${ink} group-hover/mark:filter-none transition`}
           unoptimized
         />
-        <span className="amw-mono text-[11px] uppercase tracking-[0.1em] text-zinc-600 dark:text-zinc-400">
+        <span className="amw-mono whitespace-nowrap text-[10px] uppercase tracking-[0.1em] text-zinc-600 dark:text-zinc-400">
           SuiteCloud SDK contributor
         </span>
       </li>

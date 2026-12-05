@@ -85,11 +85,15 @@ const carouselCards = cardData.map((card, index) => ({
   ),
 }))
 
+/* Inline, not inline-block: a highlighted phrase longer than a phone line
+   must wrap like the sentence around it, each line keeping its own padded
+   box, with the full stop staying on the last word. The pill shape is for
+   widths where the phrase fits on one line. */
 function Highlight({ children, pill = false }) {
   return (
     <span
-      className={`bg-[var(--amw-accent-soft)] inline-block px-2 py-0.5 leading-10 text-zinc-900 dark:text-zinc-50 ${
-        pill ? 'rounded-full px-4' : 'rounded-md'
+      className={`bg-[var(--amw-accent-soft)] box-decoration-clone px-2 py-1 text-zinc-900 dark:text-zinc-50 ${
+        pill ? 'rounded-md md:rounded-full md:px-4' : 'rounded-md'
       }`}
     >
       {children}
