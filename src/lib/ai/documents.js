@@ -87,6 +87,13 @@ export const facts = () => `| Field | Value |
 | organization | ${identity.organization} |
 | role | ${identity.role} |
 | location | ${identity.location} |
+| engagement types | ${identity.engagement.types} |
+| hours | ${identity.engagement.hours} |
+| availability | ${identity.engagement.availability} |
+| work authorization | ${identity.engagement.workAuthorization} |
+| reply time | ${identity.engagement.replyTime} |
+| current status | ${identity.engagement.status} |
+| for hiring managers | ${link(siteOrigin + '/hire', siteOrigin + '/hire')} |
 | website | ${link(siteOrigin, siteOrigin)} |
 
 ${identity.summary}`
