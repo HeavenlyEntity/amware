@@ -1,0 +1,149 @@
+'use client'
+
+import Link from 'next/link'
+import { motion } from 'motion/react'
+import { useCallback } from 'react'
+import { useReducedMotion } from '@/components/AccessibilityProvider'
+import { cn } from '@/lib/utils'
+import { SectionEyebrow } from './section-eyebrow'
+
+/* Proof a visitor can check, replacing the unlabeled "99.98% uptime" and
+   "+38% traffic" readout the homepage used to carry. Four facts, each with
+   its source one click away. Every figure is from the messaging plan
+   (section 6.4) or the public resume: add none without a source.
+
+   The tiles follow the cursor with a soft teal light; the position is
+   written straight to CSS variables so no React state moves per frame. */
+
+const easeOut = [0.16, 1, 0.3, 1]
+
+const facts = [
+  {
+    kicker: 'EdenKode',
+    figure: '20+',
+    copy: '20+ employees and contractors, 4 department leads, technology budget up to $650K. EdenKode Investor Readiness is in live beta.',
+    link: { href: 'https://edenkode.io', label: 'edenkode.io' },
+    wide: true,
+  },
+  {
+    kicker: 'NewGen Business Solutions',
+    figure: '2h → 40m',
+    copy: 'Release time cut from about 2 hours to about 40 minutes, across 1 to 2 releases and about 2 hotfixes a week.',
+    link: { href: '/projects', label: 'ConventionSuite and PortalGen' },
+  },
+  {
+    kicker: 'Chamoji',
+    figure: 'Live beta',
+    copy: 'Chamoji is in live beta.',
+    link: { href: 'https://chamoji.dev', label: 'chamoji.dev' },
+  },
+  {
+    kicker: 'Open source',
+    figure: 'PR #865',
+    copy: 'Oracle NetSuite SuiteCloud SDK PR #865 is live: monorepo detection for Jest unit testing, approved by Oracle maintainers. Auth.js PR #8865 is also live.',
+    link: {
+      href: 'https://github.com/oracle/netsuite-suitecloud-sdk/pull/865',
+      label: 'Verify on GitHub',
+    },
+    wide: true,
+    featured: true,
+  },
+]
+
+function Tile({ fact, index }) {
+  const reduce = useReducedMotion()
+  const follow = useCallback((event) => {
+    const tile = event.currentTarget
+    const box = tile.getBoundingClientRect()
+    tile.style.setProperty('--mx', `${event.clientX - box.left}px`)
+    tile.style.setProperty('--my', `${event.clientY - box.top}px`)
+  }, [])
+  const external = fact.link.href.startsWith('http')
+  const LinkTag = external ? 'a' : Link
+
+  return (
+    <motion.article
+      onPointerMove={reduce ? undefined : follow}
+      initial={reduce ? false : { opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.6, delay: index * 0.08, ease: easeOut }}
+      className={cn(
+        'min-h-64 group relative flex flex-col gap-4 overflow-hidden rounded-2xl p-8 md:p-9',
+        'before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100',
+        fact.wide ? 'md:col-span-7' : 'md:col-span-5',
+        fact.featured
+          ? 'before:bg-[radial-gradient(460px_circle_at_var(--mx,50%)_var(--my,50%),rgba(255,255,255,0.16),transparent_62%)] bg-gradient-to-br from-[#0b756c] to-[#064e48] text-white'
+          : 'bg-[var(--amw-muted)] before:bg-[radial-gradient(460px_circle_at_var(--mx,50%)_var(--my,50%),var(--amw-accent-soft),transparent_62%)]'
+      )}
+    >
+      <p
+        className={cn('amw-kicker relative', fact.featured && 'text-white/85')}
+      >
+        {fact.kicker}
+      </p>
+      <p
+        style={{ fontFamily: 'Layer, sans-serif' }}
+        className={cn(
+          'relative text-5xl font-bold leading-none tracking-tight transition-transform duration-500 group-hover:-translate-y-0.5 motion-reduce:transform-none md:text-6xl',
+          fact.featured
+            ? 'text-white'
+            : 'group-hover:text-[var(--amw-accent-ink)] text-zinc-900 transition-colors dark:text-zinc-50'
+        )}
+      >
+        {fact.figure}
+      </p>
+      <p
+        className={cn(
+          'relative max-w-xl text-base leading-7 md:text-lg md:leading-8',
+          fact.featured ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'
+        )}
+      >
+        {fact.copy}
+      </p>
+      <LinkTag
+        href={fact.link.href}
+        {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+        className={cn(
+          'amw-mono min-h-11 relative mt-auto inline-flex items-center gap-1.5 self-start text-xs tracking-[0.08em] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2',
+          fact.featured
+            ? 'text-white focus-visible:outline-white'
+            : 'text-[var(--amw-accent-ink)] focus-visible:outline-[var(--amw-accent-ink)]'
+        )}
+      >
+        {fact.link.label}
+        <span
+          aria-hidden="true"
+          className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
+        >
+          {external ? '↗' : '→'}
+        </span>
+      </LinkTag>
+    </motion.article>
+  )
+}
+
+export function ProofBand() {
+  return (
+    <section className="px-6 py-16 md:py-32">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-8 md:mb-12">
+          <SectionEyebrow index="03" label="PROOF" />
+          {/* TODO(Alec): the plan gives this band no heading. "Proof" is a
+              plain placeholder; replace it with your own words. */}
+          <h2
+            style={{ fontFamily: 'Layer, sans-serif' }}
+            className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-4xl lg:text-5xl"
+          >
+            Proof
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+          {facts.map((fact, index) => (
+            <Tile key={fact.kicker} fact={fact} index={index} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
