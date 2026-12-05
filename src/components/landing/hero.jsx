@@ -172,7 +172,7 @@ export function Hero() {
         </p>
         <h1
           style={{ fontFamily: 'Layer, sans-serif' }}
-          className="mx-auto mb-8 max-w-5xl text-4xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-50 sm:text-5xl md:text-6xl lg:text-7xl"
+          className="mx-auto mb-8 max-w-5xl text-[length:clamp(2rem,1.1rem_+_4.4vw,4.5rem)] font-bold leading-[1.05] tracking-tighter text-zinc-900 dark:text-zinc-50"
         >
           <span className="sr-only">{headlineText}</span>
           {/* Letters animate one by one, but a line may only break between
@@ -219,7 +219,7 @@ export function Hero() {
             delay: 0.8,
             ease: 'easeOut',
           }}
-          className="mx-auto mt-6 max-w-3xl text-xl leading-10 tracking-tight text-zinc-600 dark:text-zinc-400 md:text-2xl md:leading-[2.75rem]"
+          className="mx-auto mt-6 max-w-3xl text-[length:clamp(1.125rem,0.95rem_+_0.85vw,1.5rem)] leading-[1.8] tracking-tight text-zinc-600 dark:text-zinc-400"
         >
           I help founders and operators modernize the software their business
           runs on, whether it&rsquo;s <Highlight>the SaaS they sell</Highlight>{' '}
@@ -287,11 +287,8 @@ export function Hero() {
         </div>
       </div>
 
-      {/* The page frame sits 32px in from the viewport from `sm` and 64px
-          from `lg`; the section's own 24px is not enough to clear it, so
-          this left-aligned block brings its own side padding. */}
       <motion.div
-        className="relative z-10 mx-auto w-full max-w-5xl pb-24 sm:px-6 lg:px-14"
+        className="relative z-10 mx-auto w-full max-w-5xl pb-24"
         initial={reduceMotion ? false : { opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
@@ -307,7 +304,7 @@ export function Hero() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 max-w-3xl text-lg leading-8 text-zinc-700 dark:text-zinc-300">
+        <p className="mt-6 max-w-3xl text-base leading-7 text-zinc-700 dark:text-zinc-300 md:text-lg md:leading-8">
           I am Alec Mingione. I am CTO of EdenKode, where I lead 20+ employees
           and contractors and own a technology budget of up to $650K. Before
           that I spent 4.5 years at NewGen Business Solutions and shipped

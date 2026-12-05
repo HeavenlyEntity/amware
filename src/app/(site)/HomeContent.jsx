@@ -22,7 +22,11 @@ import { MasterpieceInterlude } from '@/components/landing/glyph-matrix/masterpi
 
 export default function HomeContent({ kits = [], services = [] }) {
   return (
-    <div className="amw">
+    /* Each section brings 24px of side padding, which is the whole gutter on a
+       phone. From `sm` the page frame sits 32px in from the viewport and from
+       `lg` 64px, so the wrapper adds the difference plus breathing room and
+       no section's cards or text can cross the frame line. */
+    <div className="amw sm:px-6 lg:px-16">
       <Hero />
       <TwoLanes />
       <ThreeWays />

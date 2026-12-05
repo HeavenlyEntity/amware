@@ -69,7 +69,7 @@ function Tile({ fact, index }) {
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.6, delay: index * 0.08, ease: easeOut }}
       className={cn(
-        'min-h-64 group relative flex flex-col gap-4 overflow-hidden rounded-2xl p-8 md:p-9',
+        'min-h-64 @container group relative flex flex-col gap-4 overflow-hidden rounded-2xl p-6 sm:p-8 md:p-9',
         'before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100',
         fact.wide ? 'md:col-span-7' : 'md:col-span-5',
         fact.featured
@@ -85,7 +85,10 @@ function Tile({ fact, index }) {
       <p
         style={{ fontFamily: 'Layer, sans-serif' }}
         className={cn(
-          'relative text-5xl font-bold leading-none tracking-tight transition-transform duration-500 group-hover:-translate-y-0.5 motion-reduce:transform-none md:text-6xl',
+          /* Sized from the tile, not the viewport (container units): the
+             narrow tile at tablet width is smaller than a phone full-width
+             one, and "2h → 40m" must stay on one line in both. */
+          'relative whitespace-nowrap text-[length:clamp(1.75rem,13cqw,3.75rem)] font-bold leading-none tracking-tight transition-transform duration-500 group-hover:-translate-y-0.5 motion-reduce:transform-none',
           fact.featured
             ? 'text-white'
             : 'group-hover:text-[var(--amw-accent-ink)] text-zinc-900 transition-colors dark:text-zinc-50'

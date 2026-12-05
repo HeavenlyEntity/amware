@@ -24,8 +24,11 @@ import { cn } from '@/lib/utils'
 const easeOut = [0.16, 1, 0.3, 1]
 
 const display = { fontFamily: 'Layer, sans-serif' }
+/* Type scales with the viewport between a phone floor and a desktop ceiling,
+   so a heading never jumps at a breakpoint and the h1 always outranks the
+   h2s on a narrow screen. */
 const h2 =
-  'text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-4xl'
+  'text-[length:clamp(1.5rem,1.15rem_+_1.75vw,2.25rem)] font-bold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50'
 const tag =
   'amw-mono bg-[var(--amw-accent-soft)] text-[var(--amw-accent-ink)] inline-flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-xs font-semibold'
 const link =
@@ -72,7 +75,7 @@ function Header() {
         </p>
         <h1
           style={display}
-          className="max-w-4xl text-3xl font-bold leading-[1.08] tracking-tight text-zinc-50 sm:text-4xl md:text-5xl"
+          className="max-w-4xl text-[length:clamp(1.75rem,1.1rem_+_3.2vw,3rem)] font-bold leading-[1.08] tracking-tight text-zinc-50"
         >
           <span className="sr-only">{HIRE.title}</span>
           <span aria-hidden="true">
@@ -97,7 +100,7 @@ function Header() {
           </span>
         </h1>
         <motion.p
-          className="mt-6 max-w-3xl text-lg leading-8 text-zinc-300"
+          className="mt-6 max-w-3xl text-base leading-7 text-zinc-300 md:text-lg md:leading-8"
           initial={reduce ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.85, ease: easeOut }}
@@ -134,7 +137,7 @@ function Pains() {
             className="border-[var(--amw-line)] hover:bg-[var(--amw-muted)] group -mx-4 grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-6 gap-y-3 rounded-xl border-t border-dashed px-4 py-7 transition-colors duration-300 md:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-8"
           >
             <span className={tag}>{`0${index + 1}`}</span>
-            <p className="group-hover:text-[var(--amw-accent-ink)] text-xl font-medium leading-8 tracking-tight text-zinc-900 transition-colors duration-300 dark:text-zinc-50">
+            <p className="group-hover:text-[var(--amw-accent-ink)] text-lg font-medium leading-7 tracking-tight text-zinc-900 transition-colors duration-300 dark:text-zinc-50 md:text-xl md:leading-8">
               {row.pain}
             </p>
             <p className="col-start-2 text-[15px] leading-7 text-zinc-600 transition-transform duration-500 group-hover:translate-x-1.5 motion-reduce:transform-none dark:text-zinc-400 md:col-start-3">
@@ -149,76 +152,75 @@ function Pains() {
 
 function Glance() {
   const { contact } = HIRE
-  const th =
-    'amw-kicker group-hover:text-[var(--amw-accent-ink)] w-52 py-4 pr-6 text-left align-top font-normal transition-colors duration-300'
-  const td =
-    'group-hover:bg-[var(--amw-accent-soft)] rounded-md px-3 py-4 align-top text-[15px] leading-7 text-zinc-800 transition-colors duration-300 dark:text-zinc-200'
-  const row = 'group border-[var(--amw-line)] border-b border-dashed'
+  /* A definition list, not a table: on a phone each term sits above its
+     detail and nothing scrolls sideways; from `md` the two share a row. */
+  const row =
+    'group border-[var(--amw-line)] border-b border-dashed py-4 last:border-b-0 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-x-6'
+  const dt =
+    'amw-kicker group-hover:text-[var(--amw-accent-ink)] transition-colors duration-300 md:pt-1'
+  const dd =
+    'group-hover:bg-[var(--amw-accent-soft)] mt-2 rounded-md text-[15px] leading-7 text-zinc-800 transition-colors duration-300 dark:text-zinc-200 md:-my-1 md:mt-0 md:px-3 md:py-1'
   return (
     <section aria-labelledby="hire-glance">
       <SectionEyebrow index="02" label="AT A GLANCE" />
       <h2 id="hire-glance" className="sr-only">
         At a glance
       </h2>
-      <Rise className="bg-[var(--amw-muted)] mt-6 overflow-x-auto rounded-2xl px-6 py-2 md:px-8">
-        <table className="w-full min-w-[34rem] border-collapse">
-          <tbody>
-            {HIRE.glance.map((item) => (
-              <tr key={item.term} className={row}>
-                <th scope="row" className={th}>
-                  {item.term}
-                </th>
-                <td className={td}>{item.detail}</td>
-              </tr>
-            ))}
-            <tr className={row}>
-              <th scope="row" className={th}>
-                Contact
-              </th>
-              <td className={td}>
-                Book Intro Call opens the calendar on this page. Email{' '}
-                <a className={link} href={`mailto:${contact.email}`}>
-                  {contact.email}
-                </a>
-                . Phone{' '}
-                <a className={link} href={contact.phoneHref}>
-                  {contact.phone}
-                </a>
-                .
-              </td>
-            </tr>
-            <tr className={row}>
-              <th scope="row" className={th}>
-                Resume
-              </th>
-              <td className={td}>
-                <a className={link} href={RESUME_HREF} download>
-                  Download the public AMWARE resume (PDF)
-                </a>
-              </td>
-            </tr>
-            <tr className="group">
-              <th scope="row" className={th}>
-                Profiles
-              </th>
-              <td className={td}>
-                {contact.profiles.map((profile, index) => (
-                  <span key={profile.href}>
-                    {index > 0 ? ', ' : ''}
-                    <a
-                      className={link}
-                      href={profile.href}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {profile.label}
-                    </a>
-                  </span>
-                ))}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <Rise className="bg-[var(--amw-muted)] mt-6 rounded-2xl px-5 py-2 sm:px-6 md:px-8">
+        <dl>
+          {HIRE.glance.map((item) => (
+            <div key={item.term} className={row}>
+              <dt className={dt}>{item.term}</dt>
+              <dd className={dd}>{item.detail}</dd>
+            </div>
+          ))}
+          <div className={row}>
+            <dt className={dt}>Contact</dt>
+            <dd className={dd}>
+              Book Intro Call opens the calendar on this page. Email{' '}
+              <a
+                className={cn(link, 'break-words')}
+                href={`mailto:${contact.email}`}
+              >
+                {contact.email}
+              </a>
+              . Phone{' '}
+              <a
+                className={cn(link, 'whitespace-nowrap')}
+                href={contact.phoneHref}
+              >
+                {contact.phone}
+              </a>
+              .
+            </dd>
+          </div>
+          <div className={row}>
+            <dt className={dt}>Resume</dt>
+            <dd className={dd}>
+              <a className={link} href={RESUME_HREF} download>
+                Download the public AMWARE resume (PDF)
+              </a>
+            </dd>
+          </div>
+          <div className={row}>
+            <dt className={dt}>Profiles</dt>
+            <dd className={dd}>
+              {contact.profiles.map((profile, index) => (
+                <span key={profile.href}>
+                  {index > 0 ? ', ' : ''}
+                  <a
+                    className={cn(link, 'break-words')}
+                    href={profile.href}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {profile.label}
+                  </a>
+                </span>
+              ))}
+            </dd>
+          </div>
+        </dl>
       </Rise>
     </section>
   )
@@ -303,7 +305,7 @@ function Ninety() {
                 className="bg-[var(--amw-accent)] ring-[var(--amw-accent-soft)] absolute left-0 top-0 hidden h-[11px] w-[11px] rounded-full ring-4 md:block"
               />
               <p className="amw-kicker">{phase.days}</p>
-              <h3 className="mt-3 text-xl font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
+              <h3 className="mt-3 text-lg font-medium tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
                 {phase.name}
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -365,7 +367,7 @@ function CaseStudy() {
             spotlight
           )}
         >
-          <div className="relative space-y-5 text-[17px] leading-8 text-zinc-800 dark:text-zinc-200">
+          <div className="relative space-y-5 text-base leading-7 text-zinc-800 dark:text-zinc-200 md:text-[17px] md:leading-8">
             {study.paragraphs.map((paragraph) => (
               <p key={paragraph.slice(0, 24)}>{paragraph}</p>
             ))}
@@ -528,7 +530,9 @@ function Contact() {
 
 export function HirePage({ voices = [] }) {
   return (
-    <div className="amw px-6 pb-8 pt-10 sm:pt-16">
+    /* Side padding grows with the page frame (32px in from `sm`, 64px from
+       `lg`) so the rows that bleed 16px into the gutter still stay inside it. */
+    <div className="amw px-6 pb-8 pt-10 sm:px-14 sm:pt-16 lg:px-24">
       <div className="mx-auto flex max-w-5xl flex-col gap-24 md:gap-28">
         <Header />
         <Pains />

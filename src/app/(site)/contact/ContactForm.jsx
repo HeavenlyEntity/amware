@@ -152,7 +152,9 @@ export default function ContactForm({ topic = 'default', initialSubject }) {
 
   return (
     <div className="amw">
-      <section className="min-[400px]:px-6 px-0 py-16 md:py-24">
+      {/* Wider side padding between `sm` and `xl` keeps the panels inside
+          the page frame, which sits 32px then 64px in at those widths. */}
+      <section className="min-[400px]:px-6 sm:max-lg:px-12 lg:max-xl:px-24 px-0 py-16 md:py-24">
         <div className="mx-auto max-w-6xl">
           <motion.div className="mb-12 text-center md:mb-16" {...fadeInUp}>
             <SectionEyebrow index="00" label={copy.eyebrow} />

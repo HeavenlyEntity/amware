@@ -141,10 +141,10 @@ export function TwoLanes() {
                   </span>
                   <span className="amw-kicker">{lane.kicker}</span>
                 </p>
-                <h3 className="text-2xl font-medium tracking-tight text-zinc-900 dark:text-zinc-50">
+                <h3 className="text-xl font-medium tracking-tight text-zinc-900 dark:text-zinc-50 md:text-2xl">
                   {lane.title}
                 </h3>
-                <p className="text-base leading-7 text-zinc-800 dark:text-zinc-200">
+                <p className="text-[15px] leading-7 text-zinc-800 dark:text-zinc-200 md:text-base">
                   {lane.forWhom}
                 </p>
                 <p className="border-[var(--amw-line)] border-t border-dashed pt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-400">

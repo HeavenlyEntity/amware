@@ -8,7 +8,8 @@ import oracle from '@/images/logos/oracle-wordmark.svg'
 
 /* Where Alec has shipped, as wordmarks in one row. Every mark is flattened
    to the theme's ink (black on light, white on dark) so five different
-   brand palettes read as one quiet strip. The two that are single-colour
+   brand palettes read as one quiet strip. The row wraps, centred, until
+   there is room for all five on one line (`xl`). The two that are single-colour
    wordmarks in a brand red return to it on hover.
 
    The Schwab and EdenKode marks are the companies' own letterforms set on
@@ -23,7 +24,7 @@ const item =
 export function EmployerMarks({ className = '' }) {
   return (
     <ul
-      className={`flex flex-wrap items-center justify-center gap-x-8 gap-y-6 lg:flex-nowrap lg:justify-between ${className}`}
+      className={`flex flex-wrap items-center justify-center gap-x-8 gap-y-6 xl:flex-nowrap xl:justify-between ${className}`}
     >
       <li className={item}>
         <Image
