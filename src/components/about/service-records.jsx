@@ -12,6 +12,8 @@ import logoNewgen from '@/images/logos/newgen.png'
 import logoSchwab from '@/images/logos/charles-schwab.png'
 import logoDotCom from '@/images/logos/Dot_Com_Development.png'
 import logoRlcanning from '@/images/logos/rlcanning-logo.png'
+import logoGearz from '@/images/logos/gearz-mark.svg'
+import logoChamoji from '@/images/logos/chamoji-mark.png'
 
 /* Record-block format ported from the RBP portfolio template's About page
    (github.com/DavidHDev/rbp-portfolio): labeled panels of logo rows, a
@@ -26,24 +28,26 @@ import logoRlcanning from '@/images/logos/rlcanning-logo.png'
    different, so they are deliberately unmarked. The hero's proof strip reads
    from this, which means a rename here cannot leave the first viewport
    claiming an employer the record below no longer lists. */
-/* AMWARE and EdenKode added 2026-10-11 from Alec's current resume. Two
-   facts here still disagree with that resume and are left as they were
-   until he confirms which is right: MiPi's start year (2022 here, 2020 on
-   the resume) and the RL Canning dates (2017-2020 here, Jan-May 2019 on
-   the resume). */
+/* EdenKode and AMWARE lead, in the order, titles and dates of the public
+   resume (confirmed 2026-12-04: EdenKode April 2025, AMWARE September
+   2026). The rows below them still disagree with that resume and are left
+   exactly as they were until Alec decides each one: the Kingdom Kode title
+   (CEO here, Managing Partner on the resume), MiPi's dates, the RL Canning
+   dates (2017-2020 here, Jan-May 2019 on the resume) and the Dot Com
+   title. */
 const EXPERIENCE = [
-  {
-    company: 'AMWARE Technologies LLC',
-    role: 'Founder & Fractional CTO',
-    period: '2026 - present',
-    logo: logoAmware,
-    logoSize: { w: 32, h: 22 },
-  },
   {
     company: 'EdenKode',
     role: 'Chief Technology Officer',
-    period: '2024 - present',
+    period: 'Apr 2025 - present',
     mark: EdenKodeMark,
+  },
+  {
+    company: 'AMWARE Technologies LLC',
+    role: 'Founder & Fractional CTO',
+    period: 'Sep 2026 - present',
+    logo: logoAmware,
+    logoSize: { w: 32, h: 22 },
   },
   {
     company: 'Kingdom Kode',
@@ -122,6 +126,31 @@ const EDUCATION = [
   },
 ]
 
+/* His own apps, listed under Experience so the page does not lead with
+   "founder". Status words are the ones he confirmed on 2026-12-04; MiPi
+   carries no dates because they are still unresolved. */
+const VENTURES = [
+  {
+    name: 'Gearz',
+    line: 'Car-culture platform',
+    status: 'Pre-launch',
+    href: 'https://gearz.io',
+    logo: logoGearz,
+  },
+  {
+    name: 'Chamoji',
+    line: 'Changelog and release CLI',
+    status: 'Live beta',
+    href: 'https://chamoji.dev',
+    logo: logoChamoji,
+  },
+  {
+    name: 'MiPi',
+    line: 'A platform for artists and creators to build communities',
+    mark: MipiMark,
+  },
+]
+
 const SKILLS = [
   'System Architecture',
   'Fractional CTO Work',
@@ -182,7 +211,7 @@ function RecordRow({
           />
         ) : (
           <span className="amw-mono text-xs font-semibold tracking-[0.04em] text-[#0b756c]">
-            {monogram ?? title.charAt(0)}
+            {monogram ?? (typeof title === 'string' ? title.charAt(0) : '')}
           </span>
         )}
       </span>
@@ -223,6 +252,40 @@ export function ExperienceRecord() {
             title={entry.company}
             subtitle={entry.role}
             meta={entry.period}
+          />
+        ))}
+      </RecordList>
+    </RecordPanel>
+  )
+}
+
+export function VenturesRecord() {
+  return (
+    <RecordPanel label="Ventures">
+      <RecordList>
+        {VENTURES.map((entry) => (
+          <RecordRow
+            key={entry.name}
+            logo={entry.logo}
+            mark={entry.mark}
+            title={
+              entry.href ? (
+                <a
+                  href={entry.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-[var(--amw-accent-ink)] focus-visible:outline-[var(--amw-accent-ink)] no-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  {entry.name}
+                  <span aria-hidden="true"> ↗</span>
+                </a>
+              ) : (
+                entry.name
+              )
+            }
+            monogram={entry.name.charAt(0)}
+            subtitle={entry.line}
+            meta={entry.status}
           />
         ))}
       </RecordList>

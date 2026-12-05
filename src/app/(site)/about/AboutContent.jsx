@@ -22,6 +22,7 @@ import ProfileCard from '@/components/react-bits/profile-card'
 import PhotoStrip from '@/components/about/photo-strip'
 import {
   ExperienceRecord,
+  VenturesRecord,
   EducationRecord,
   SkillsRecord,
   PRIOR_EMPLOYERS,
@@ -640,8 +641,12 @@ export default function AboutContent() {
             Engineer. Architect. CTO.
           </h1>
           <p className="m-0 mt-4 max-w-[36rem] text-lg leading-[1.6] text-zinc-600 dark:text-zinc-400">
-            I am Alec Mingione, in Phoenix, Arizona. I build the systems, and
-            the businesses on top of them.
+            I am Alec Mingione, a fractional CTO in Phoenix, Arizona. I help
+            founders and operators modernize the software their business runs
+            on, the SaaS they sell or the internal platform their team lives in,
+            and I still read the code. I am also the founder of my own apps,
+            including Gearz (gearz.io), Chamoji, and MiPi. I coach business
+            owners and consumers who want a course.
           </p>
           {/* The proof, in the first viewport, read from the record below so
               the two can never disagree. */}
@@ -675,7 +680,7 @@ export default function AboutContent() {
                 iconUrl={crownMark.src}
                 backdropColor="#0b756c"
                 name="Alec Mingione"
-                title="Founder & Engineer"
+                title="Fractional CTO | CTO at EdenKode"
                 handle="AmwareDotDev"
                 status="Phoenix, Arizona"
                 statusColor="#3ce8ce"
@@ -734,7 +739,10 @@ export default function AboutContent() {
           The Record Behind the Playbook
         </h2>
         <div className="min-[901px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] mt-12 grid grid-cols-1 items-start gap-12">
-          <ExperienceRecord />
+          <div className="flex flex-col gap-10">
+            <ExperienceRecord />
+            <VenturesRecord />
+          </div>
           <div className="flex flex-col gap-10">
             <EducationRecord />
             <SkillsRecord />
