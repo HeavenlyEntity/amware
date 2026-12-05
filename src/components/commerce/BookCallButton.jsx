@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { getCalApi } from '@calcom/embed-react'
 import { WHOP_EVENT, whopTrack } from '@/lib/analytics/whop'
 
@@ -19,7 +19,12 @@ import { WHOP_EVENT, whopTrack } from '@/lib/analytics/whop'
    `onClick` is the caller's own bookkeeping -- the deposit sheet closes
    itself with it so the popup is not trapped under the sheet's overlay.
    Cal's document-level listener reads the data attributes off the same
-   click, so the popup still opens. */
+   click, so the popup still opens.
+
+   `fallbackHref` is for buttons that must still work when the embed script
+   never loads (a blocker, an outage): the control is then a real link to
+   the same event, opening in a new tab. Once Cal.com answers, the click is
+   kept on the page and the popup opens instead. */
 
 const BRAND = '#3fc5ac'
 const listening = new Set()
@@ -31,14 +36,18 @@ export function BookCallButton({
   notes,
   className,
   onClick,
+  fallbackHref,
   children,
 }) {
+  const [ready, setReady] = useState(false)
+
   useEffect(() => {
     let cancelled = false
 
     ;(async () => {
       const cal = await getCalApi({ namespace })
       if (cancelled) return
+      setReady(true)
 
       cal('ui', {
         cssVarsPerTheme: {
@@ -68,18 +77,36 @@ export function BookCallButton({
     }
   }, [namespace, serviceName])
 
+  const calProps = {
+    'data-cal-namespace': namespace,
+    'data-cal-link': calLink,
+    'data-cal-config': JSON.stringify({
+      layout: 'month_view',
+      ...(notes ? { notes } : {}),
+    }),
+    className,
+  }
+
+  if (fallbackHref) {
+    return (
+      <a
+        {...calProps}
+        href={fallbackHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(event) => {
+          // The embed is up: stay here and let Cal's listener open the popup.
+          if (ready) event.preventDefault()
+          onClick?.(event)
+        }}
+      >
+        {children}
+      </a>
+    )
+  }
+
   return (
-    <button
-      type="button"
-      data-cal-namespace={namespace}
-      data-cal-link={calLink}
-      data-cal-config={JSON.stringify({
-        layout: 'month_view',
-        ...(notes ? { notes } : {}),
-      })}
-      className={className}
-      onClick={onClick}
-    >
+    <button type="button" {...calProps} onClick={onClick}>
       {children}
     </button>
   )

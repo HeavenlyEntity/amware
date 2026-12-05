@@ -1,0 +1,79 @@
+import Image from 'next/image'
+import EdenKodeMark from '@/components/brand/edenkode-mark'
+import schwab from '@/images/logos/charles-schwab-wordmark-white.svg'
+import honeywell from '@/images/logos/honeywell-wordmark.svg'
+import newgen from '@/images/logos/newgen-wordmark.svg'
+import edenkodeWord from '@/images/logos/edenkode-wordmark-white.png'
+import oracle from '@/images/logos/oracle-wordmark.svg'
+
+/* Where Alec has shipped, as wordmarks in one row. Every mark is flattened
+   to the theme's ink (black on light, white on dark) so five different
+   brand palettes read as one quiet strip. The two that are single-colour
+   wordmarks in a brand red return to it on hover.
+
+   The Schwab and EdenKode marks are the companies' own letterforms set on
+   one line: neither publishes a horizontal wordmark (Schwab's logo is the
+   square, EdenKode's lockup is stacked). Oracle is here for the merged
+   SuiteCloud SDK contribution, not as an employer, and says so. */
+
+const ink = 'brightness-0 dark:invert'
+const item =
+  'group/mark inline-flex items-center gap-3 opacity-70 transition duration-300 hover:-translate-y-0.5 hover:opacity-100 motion-reduce:transform-none'
+
+export function EmployerMarks({ className = '' }) {
+  return (
+    <ul
+      className={`flex flex-wrap items-center justify-center gap-x-10 gap-y-6 md:justify-between ${className}`}
+    >
+      <li className={item}>
+        <Image
+          src={schwab}
+          alt="Charles Schwab"
+          className={`h-6 w-auto ${ink}`}
+          unoptimized
+        />
+      </li>
+      <li className={item}>
+        <Image
+          src={honeywell}
+          alt="Honeywell"
+          className={`h-5 w-auto ${ink} group-hover/mark:filter-none transition`}
+          unoptimized
+        />
+      </li>
+      <li className={item}>
+        <Image
+          src={newgen}
+          alt="NewGen Business Solutions"
+          className={`h-10 w-auto ${ink}`}
+          unoptimized
+        />
+      </li>
+      <li
+        className={`${item} text-zinc-950 dark:text-white`}
+        role="img"
+        aria-label="EdenKode"
+      >
+        <EdenKodeMark className="h-7 w-auto" />
+        <span aria-hidden="true" className="h-6 w-px bg-current opacity-30" />
+        <Image
+          src={edenkodeWord}
+          alt=""
+          className={`h-3 w-auto ${ink}`}
+          unoptimized
+        />
+      </li>
+      <li className={item}>
+        <Image
+          src={oracle}
+          alt="Oracle"
+          className={`h-3.5 w-auto ${ink} group-hover/mark:filter-none transition`}
+          unoptimized
+        />
+        <span className="amw-mono text-[11px] uppercase tracking-[0.1em] text-zinc-600 dark:text-zinc-400">
+          SuiteCloud SDK contributor
+        </span>
+      </li>
+    </ul>
+  )
+}
