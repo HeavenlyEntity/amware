@@ -13,6 +13,7 @@ import {
 } from '@/components/landing/hire-actions'
 import { SectionEyebrow } from '@/components/landing/section-eyebrow'
 import { HIRE } from '@/content/site/hire'
+import { GitHubIcon, LinkedInIcon } from '@/components/SocialIcons'
 import { cn } from '@/lib/utils'
 
 /* One small mono label on the header and one on the case study; every other
@@ -26,6 +27,8 @@ import { cn } from '@/lib/utils'
    is in content/site/hire.js. */
 
 const easeOut = [0.16, 1, 0.3, 1]
+
+const PROFILE_ICON = { LinkedIn: LinkedInIcon, GitHub: GitHubIcon }
 
 const display = { fontFamily: 'Layer, sans-serif' }
 /* Type scales with the viewport between a phone floor and a desktop ceiling,
@@ -206,19 +209,30 @@ function Glance() {
           <div className={row}>
             <dt className={dt}>Profiles</dt>
             <dd className={dd}>
-              {contact.profiles.map((profile, index) => (
-                <span key={profile.href}>
-                  {index > 0 ? ', ' : ''}
-                  <a
-                    className={cn(link, 'break-words')}
-                    href={profile.href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {profile.label}
-                  </a>
-                </span>
-              ))}
+              <ul className="flex flex-wrap gap-2.5">
+                {contact.profiles.map((profile) => {
+                  const Icon = PROFILE_ICON[profile.network]
+                  return (
+                    <li key={profile.href}>
+                      <a
+                        href={profile.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${profile.network}: ${profile.username}`}
+                        className="bg-[var(--amw-card)] ring-[var(--amw-line)] hover:ring-[var(--amw-accent)] hover:text-[var(--amw-accent-ink)] min-h-11 group/profile focus-visible:outline-[var(--amw-accent-ink)] inline-flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium text-zinc-900 no-underline ring-1 transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-zinc-100"
+                      >
+                        <span className="group-hover/profile:bg-[var(--amw-accent-soft)] flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900/10 transition-colors duration-300 dark:bg-white/10">
+                          <Icon
+                            className="h-4 w-4 fill-current"
+                            aria-hidden="true"
+                          />
+                        </span>
+                        {profile.username}
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
             </dd>
           </div>
         </dl>

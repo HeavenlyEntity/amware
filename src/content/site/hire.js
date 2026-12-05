@@ -83,8 +83,13 @@ export const HIRE = {
     hours:
       '9am-5pm Monday through Friday, Arizona time (MST). I reply within 24-48 hours.',
     profiles: [
-      { label: 'linkedin.com/in/amware', href: identity.linkedin },
-      { label: 'github.com/HeavenlyEntity', href: identity.github },
+      /* Shown as the network's icon beside the username. */
+      { network: 'LinkedIn', username: 'amware', href: identity.linkedin },
+      {
+        network: 'GitHub',
+        username: 'HeavenlyEntity',
+        href: identity.github,
+      },
     ],
   },
 
