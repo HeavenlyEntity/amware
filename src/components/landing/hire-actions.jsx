@@ -31,7 +31,7 @@ export function IntroCallPill({ source, className }) {
   )
 }
 
-export function ResumeLink({ className, children = 'Download my resume' }) {
+export function ResumeLink({ className, children = 'Download CV' }) {
   return (
     <a
       href={RESUME_HREF}
