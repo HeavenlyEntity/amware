@@ -1,21 +1,26 @@
 import Image from 'next/image'
+import { cn } from '@/lib/utils'
 import EdenKodeMark from '@/components/brand/edenkode-mark'
 import schwab from '@/images/logos/charles-schwab-wordmark-white.svg'
 import honeywell from '@/images/logos/honeywell-wordmark.svg'
+import bannerHealth from '@/images/logos/banner-health-wordmark.svg'
 import newgen from '@/images/logos/newgen-wordmark.svg'
 import edenkodeWord from '@/images/logos/edenkode-wordmark-white.png'
 import oracle from '@/images/logos/oracle-wordmark.svg'
 
 /* Where Alec has shipped, as wordmarks in one row. Every mark is flattened
-   to the theme's ink (black on light, white on dark) so five different
+   to the theme's ink (black on light, white on dark) so six different
    brand palettes read as one quiet strip. The row wraps, centred, until
-   there is room for all five on one line (`xl`). The two that are single-colour
+   there is room for all six on one line (`xl`). The two that are single-colour
    wordmarks in a brand red return to it on hover.
 
    The Schwab and EdenKode marks are the companies' own letterforms set on
    one line: neither publishes a horizontal wordmark (Schwab's logo is the
    square, EdenKode's lockup is stacked). Oracle is here for the merged
-   SuiteCloud SDK contribution, not as an employer, and says so. */
+   SuiteCloud SDK contribution, not as an employer, and says so. Its
+   caption sits under the wordmark so six marks fit one line. Banner
+   Health is where the work was done: the resume lists that role as IT
+   Analyst, Intersys Inc., at Banner Health. */
 
 const ink = 'brightness-0 dark:invert'
 const item =
@@ -44,6 +49,14 @@ export function EmployerMarks({ className = '' }) {
       </li>
       <li className={item}>
         <Image
+          src={bannerHealth}
+          alt="Banner Health"
+          className={`h-5 w-auto ${ink} group-hover/mark:filter-none transition`}
+          unoptimized
+        />
+      </li>
+      <li className={item}>
+        <Image
           src={newgen}
           alt="NewGen Business Solutions"
           className={`h-9 w-auto ${ink}`}
@@ -64,7 +77,7 @@ export function EmployerMarks({ className = '' }) {
           unoptimized
         />
       </li>
-      <li className={item}>
+      <li className={cn(item, 'flex-col gap-1.5')}>
         <Image
           src={oracle}
           alt="Oracle"
