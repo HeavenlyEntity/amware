@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { render } from '@testing-library/react'
 
 import { AmwareCrownMark } from '@/components/brand/amware-crown-mark'
+import { CoursesHero } from '@/components/courses/courses-hero'
 import {
   ChecklistCover,
   PlaybookCover,
@@ -41,5 +42,30 @@ describe('guide covers', () => {
     expect(brand).toHaveTextContent('AMWARE')
     expect(brand.querySelector('.amw-crown-mark')).not.toBeNull()
     expect(brand.querySelector('svg')).toBeNull()
+  })
+
+  it.each([
+    ['playbook', <PlaybookCover key="p" />],
+    ['checklist', <ChecklistCover key="c" />],
+  ])('the %s cover draws the logo 20px wide', (_, ui) => {
+    const { container } = render(ui)
+
+    expect(
+      container.querySelector('.gd-cv-brand .amw-crown-mark').style.width
+    ).toBe('20px')
+  })
+})
+
+describe('courses hero covers', () => {
+  it('draws the logo 20px wide on all three covers', () => {
+    const { container } = render(<CoursesHero />)
+    const marks = [...container.querySelectorAll('.cv-brand .amw-crown-mark')]
+
+    expect(marks).toHaveLength(3)
+    expect(marks.map((mark) => mark.style.width)).toEqual([
+      '20px',
+      '20px',
+      '20px',
+    ])
   })
 })
