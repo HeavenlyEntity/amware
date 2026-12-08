@@ -21,7 +21,8 @@ import coverWindstone from '@/images/projects/windstone-cover.png'
 import siteFuriousFroth from '@/images/photos/furious-froth-site.webp'
 import { useMediaQuery } from '@/hooks/use-client-value'
 import { IntroCallPill, ResumeLink } from './hire-actions'
-import { EmployerMarks } from './employer-marks'
+import { EmployerMarks, employerLogos } from './employer-marks'
+import { LogoCloudWithSwapAnimation } from './logo-cloud-with-swap-animation'
 
 const DitherCursor = dynamic(() => import('./dither-cursor'), { ssr: false })
 
@@ -312,7 +313,16 @@ export function Hero() {
           release automation and give your AI roadmap a plan, starting with a
           30-day technology diagnostic.
         </p>
-        <EmployerMarks className="border-[var(--amw-line)] mt-10 border-t border-dashed pt-10" />
+        {/* Four marks at a time, swapping. With motion reduced or paused
+            (the server's assumption too) it is the still row of all seven. */}
+        {reduceMotion ? (
+          <EmployerMarks className="border-[var(--amw-line)] mt-10 border-t border-dashed pt-10" />
+        ) : (
+          <LogoCloudWithSwapAnimation
+            logos={employerLogos}
+            className="border-[var(--amw-line)] mt-10 border-t border-dashed pt-10"
+          />
+        )}
       </motion.div>
     </section>
   )

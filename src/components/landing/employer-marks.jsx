@@ -23,54 +23,67 @@ import shopifyPartners from '@/images/logos/shopify-partners-wordmark-white.png'
    Shopify Partners lockup is the one Kingdom Kode, the agency, shows on
    its own site. Banner
    Health is where the work was done: the resume lists that role as IT
-   Analyst, Intersys Inc., at Banner Health. */
+   Analyst, Intersys Inc., at Banner Health.
+
+   The marks are data so two layouts can share them: the static row below
+   (all seven at once, used when motion is reduced or paused) and the
+   swapping cloud, which shows four at a time. */
 
 const ink = 'brightness-0 dark:invert'
 const item =
   'group/mark inline-flex shrink-0 items-center gap-3 opacity-70 transition duration-300 hover:-translate-y-0.5 hover:opacity-100 motion-reduce:transform-none'
 
-export function EmployerMarks({ className = '' }) {
-  return (
-    <ul
-      className={`flex flex-wrap items-center justify-center gap-x-8 gap-y-6 xl:flex-nowrap xl:justify-between xl:gap-x-4 ${className}`}
-    >
-      <li className={item}>
-        <Image
-          src={schwab}
-          alt="Charles Schwab"
-          className={`h-5 w-auto xl:h-[18px] ${ink}`}
-          unoptimized
-        />
-      </li>
-      <li className={item}>
-        <Image
-          src={honeywell}
-          alt="Honeywell"
-          className={`h-4 w-auto ${ink} group-hover/mark:filter-none transition`}
-          unoptimized
-        />
-      </li>
-      <li className={item}>
-        <Image
-          src={bannerHealth}
-          alt="Banner Health"
-          className={`h-5 w-auto xl:h-4 ${ink} group-hover/mark:filter-none transition`}
-          unoptimized
-        />
-      </li>
-      <li className={item}>
-        <Image
-          src={newgen}
-          alt="NewGen Business Solutions"
-          className={`h-9 w-auto ${ink}`}
-          unoptimized
-        />
-      </li>
-      <li
-        className={`${item} text-zinc-950 dark:text-white`}
-        role="img"
-        aria-label="EdenKode"
-      >
+const marks = [
+  {
+    title: 'Charles Schwab',
+    content: (
+      <Image
+        src={schwab}
+        alt="Charles Schwab"
+        className={`h-5 w-auto xl:h-[18px] ${ink}`}
+        unoptimized
+      />
+    ),
+  },
+  {
+    title: 'Honeywell',
+    content: (
+      <Image
+        src={honeywell}
+        alt="Honeywell"
+        className={`h-4 w-auto ${ink} group-hover/mark:filter-none transition`}
+        unoptimized
+      />
+    ),
+  },
+  {
+    title: 'Banner Health',
+    content: (
+      <Image
+        src={bannerHealth}
+        alt="Banner Health"
+        className={`h-5 w-auto xl:h-4 ${ink} group-hover/mark:filter-none transition`}
+        unoptimized
+      />
+    ),
+  },
+  {
+    title: 'NewGen Business Solutions',
+    content: (
+      <Image
+        src={newgen}
+        alt="NewGen Business Solutions"
+        className={`h-9 w-auto ${ink}`}
+        unoptimized
+      />
+    ),
+  },
+  {
+    title: 'EdenKode',
+    className: 'text-zinc-950 dark:text-white',
+    labelled: true,
+    content: (
+      <>
         <EdenKodeMark className="h-7 w-auto" />
         <span aria-hidden="true" className="h-6 w-px bg-current opacity-30" />
         <Image
@@ -79,8 +92,14 @@ export function EmployerMarks({ className = '' }) {
           className={`h-3 w-auto ${ink}`}
           unoptimized
         />
-      </li>
-      <li className={cn(item, 'flex-col gap-1.5')}>
+      </>
+    ),
+  },
+  {
+    title: 'Oracle, SuiteCloud SDK contributor',
+    className: 'flex-col gap-1.5',
+    content: (
+      <>
         <Image
           src={oracle}
           alt="Oracle"
@@ -90,15 +109,47 @@ export function EmployerMarks({ className = '' }) {
         <span className="amw-mono whitespace-nowrap text-[10px] uppercase tracking-[0.1em] text-zinc-600 dark:text-zinc-400">
           SuiteCloud SDK contributor
         </span>
-      </li>
-      <li className={item}>
-        <Image
-          src={shopifyPartners}
-          alt="Shopify Partners"
-          className={`h-5 w-auto xl:h-[18px] ${ink}`}
-          unoptimized
-        />
-      </li>
+      </>
+    ),
+  },
+  {
+    title: 'Shopify Partners',
+    content: (
+      <Image
+        src={shopifyPartners}
+        alt="Shopify Partners"
+        className={`h-5 w-auto xl:h-[18px] ${ink}`}
+        unoptimized
+      />
+    ),
+  },
+]
+
+function Mark({ mark, as: Tag = 'li' }) {
+  return (
+    <Tag
+      className={cn(item, mark.className)}
+      {...(mark.labelled ? { role: 'img', 'aria-label': mark.title } : {})}
+    >
+      {mark.content}
+    </Tag>
+  )
+}
+
+/* For the swapping cloud: the same marks as ready-made tiles. */
+export const employerLogos = marks.map((mark) => ({
+  title: mark.title,
+  node: <Mark mark={mark} as="span" />,
+}))
+
+export function EmployerMarks({ className = '' }) {
+  return (
+    <ul
+      className={`flex flex-wrap items-center justify-center gap-x-8 gap-y-6 xl:flex-nowrap xl:justify-between xl:gap-x-4 ${className}`}
+    >
+      {marks.map((mark) => (
+        <Mark key={mark.title} mark={mark} />
+      ))}
     </ul>
   )
 }
