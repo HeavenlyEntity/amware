@@ -412,3 +412,52 @@ Do these in order.
    `LicensePanel.jsx`, and the storefront lines in `src/content/site/warekit.js`
    and `src/lib/commerce/kitEditions.js` (the term line). Both storefront files
    also hold older, unrelated markers.
+
+## Proof run (25 November to 7 December 2026)
+
+Run in Creem test mode on the Vercel preview of branch `warekit-renewals`, on
+one React Pro test license. Every payment and the refund were made by Alec.
+Each result below was read back from the database, the preview log or GitHub,
+unless it says "by Alec's report". The test rows were deleted afterwards.
+
+| Step                        | What was done                                                             | Result                                                                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 3. The end date shows       | Opened the Pro license page                                               | "28 November 2027", 12 months after the sale (by Alec's report; the stored date agreed). No Renew button outside the 60-day window.                                            |
+| 4. A reminder goes once     | Moved the sale date back so the end was 24 days away, ran the job twice   | First run: `firstReminders: 1`. Second run: every count 0 and nothing written. The email stated 23 December 2026 and $199.00 (by Alec's report).                               |
+| 5. An early renewal         | Paid `Renew · $199.00` before the end date                                | A `renewal` purchase with no tier and no license key. The date moved to 23 December 2027: 12 months after the old date, not after the payment. The sale's key was not touched. |
+| 6. The date in the past     | Moved both purchase dates back 25 months                                  | The job would store 23 November 2025.                                                                                                                                          |
+| 7. Access is withdrawn      | Ran the job, then twice more                                              | First run: `withdrawn: 1`, `notices: 1`; the test account was removed from the kit repository. Later runs: every count 0. The page said "Updates ended on" with Renew.         |
+| 8. The kit still reports    | Sent a license report for the ended license                               | `ok`, tier pro, 1 of 1 accounts. Never `invalid`.                                                                                                                              |
+| 9. A late renewal           | Paid `Renew · $199.00` after the end date                                 | The date became 7 December 2027: 12 months after the payment. The webhook cleared the withdrawal and sent a fresh GitHub invitation by itself. No job run was needed.          |
+| 10. A refunded renewal      | Refunded that payment in full, then ran the job                           | The refund alone moved the date back to 23 November 2025 and did not set `needsReview`. The job then gave `withdrawn: 1`, `notices: 1` and cancelled the invitation.           |
+| 1 and 11. Dry run, clean-up | Removed `WAREKIT_REVOKE_ON_DEACTIVATE` from Preview, rebuilt, ran the job | `live: false`, every count 0. The dry run was moved to the end because the flag was already on when the run began.                                                             |
+
+What the run found:
+
+- **A developer covered by another license stays.** The same GitHub account
+  was a developer on a Team license for the same kit. Withdrawing Pro would
+  have left it on the repository, which is the designed behaviour. That seat
+  was removed first so the run could show a real removal.
+- **A refund does not withdraw access by itself.** It moves the date; the
+  next job run does the withdrawing. Between the two, a refunded customer
+  keeps access for up to a day.
+- **The ended notice can go twice for one end date.** `withdraw()` always
+  sends it. A license withdrawn, renewed late, refunded and withdrawn again
+  gets the "updates ended" email a second time. Left as it is: that customer
+  has just lost access again.
+- **Resend emails do not name the kit.** `/access/resend` sends one email per
+  license and all say "WareKit", so an owner of several licenses cannot tell
+  them apart. To fix after the run, with a test.
+- **A free claim's purchase is labelled `production`** even on a test
+  license. To fix after the run.
+
+Not shown by the run:
+
+- Adding a developer from a stale tab after the term ended. The test license
+  had one seat and it was taken, so the form was never on the page. The
+  refusal is unit-tested.
+- The last reminder, 7 days before the end. Unit-tested only.
+- Read only by Alec, and not all confirmed: the receipt emails, the
+  "Confirming your renewal" state, the "Renewed" sentence, and that the page
+  shows no "Move to Team" on an ended license. A fetch of the ended page
+  showed the Renew button and no "Move to Team".
