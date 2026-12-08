@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 
+import { AmwareCrownMark } from '@/components/brand/amware-crown-mark'
 import { MagicBento } from '@/components/react-bits/magic-bento'
 import { PRESALE } from '@/content/site/standard-presale'
 import { standardPresale } from '@/lib/commerce/standardPresale'
@@ -115,18 +116,8 @@ function NetsuiteCard({ anyOnSale, liteFree }) {
       <Reveal>
         <Link href="/products" className="ns-card">
           <span className="ns-crown" aria-hidden="true">
-            {/* The board's crown, the same mark as the guide covers. */}
-            <svg
-              width="26"
-              height="19"
-              viewBox="0 0 28 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            >
-              <path d="M2 18h24M3 14 2 3l7 5 5-7 5 7 7-5-1 11z" />
-            </svg>
+            {/* The AMWARE crown logo, the same mark as the guide covers. */}
+            <AmwareCrownMark width={30} />
           </span>
           <span className="oe-main">
             <span className="pj-kicker pj-kicker--accent">

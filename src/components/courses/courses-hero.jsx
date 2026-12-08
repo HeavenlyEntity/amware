@@ -3,26 +3,11 @@
 import { useRef } from 'react'
 import { ArrowDown, Check, Lock } from 'lucide-react'
 
+import { AmwareCrownMark } from '@/components/brand/amware-crown-mark'
 import Dither from '@/components/react-bits/dither'
 import { useReducedMotion } from '@/components/AccessibilityProvider'
 import { HERO_DITHER } from '@/components/dither-presets'
 import { COURSE, MODULES } from '@/content/site/courses'
-
-function Crown() {
-  return (
-    <svg
-      width="14"
-      height="10"
-      viewBox="0 0 28 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-    >
-      <path d="M2 18h24M3 14 2 3l7 5 5-7 5 7 7-5-1 11z" />
-    </svg>
-  )
-}
 
 const tick = <Check width={7} height={7} strokeWidth={4} />
 const lock = <Lock width={6} height={6} strokeWidth={2.5} />
@@ -36,7 +21,7 @@ function DocumentFan() {
     <>
       <div className="co-doc cv-mod co-d1" style={{ '--fd': '-2s' }}>
         <div className="cv-brand">
-          <Crown />
+          <AmwareCrownMark width={14} />
           AMWARE
         </div>
         <p className="cv-kick">Module 1 · Built</p>
@@ -63,7 +48,7 @@ function DocumentFan() {
       </div>
       <div className="co-doc cv-find co-d2" style={{ '--fd': '-4s' }}>
         <div className="cv-brand">
-          <Crown />
+          <AmwareCrownMark width={14} />
           AMWARE
         </div>
         <p className="cv-kick">Project · Module 1</p>
@@ -92,7 +77,7 @@ function DocumentFan() {
       </div>
       <div className="co-doc co-d3">
         <div className="cv-brand">
-          <Crown />
+          <AmwareCrownMark width={14} />
           AMWARE
         </div>
         <p className="cv-kick">Course · Pre-launch</p>

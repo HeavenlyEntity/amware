@@ -1625,9 +1625,6 @@
   letter-spacing: 0.32em;
   color: #d4d4d8;
 }
-.gd-cv-brand svg {
-  color: #d4d4d8;
-}
 .gd-doc .gd-cv-kick {
   margin-top: auto;
   font-family: var(--pj-mono);
@@ -1695,8 +1692,7 @@
   background: #f4f4f5;
   color: #09090b;
 }
-.gd-cv-check .gd-cv-brand,
-.gd-cv-check .gd-cv-brand svg {
+.gd-cv-check .gd-cv-brand {
   color: #27272a;
 }
 .gd-doc.gd-cv-check .gd-cv-kick {
