@@ -1486,13 +1486,14 @@
   height: 50%;
   background: linear-gradient(0deg, var(--pj-sunk), transparent);
 }
+/* The shadow sits on the wrapper: the mark inside is a mask, and a mask would
+   cut a shadow off. */
 .cs-crown {
   position: absolute;
   right: 68px;
   top: 18px;
   z-index: 1;
-  width: 28px;
-  height: 20px;
+  display: flex;
   color: rgba(255, 255, 255, 0.75);
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
 }

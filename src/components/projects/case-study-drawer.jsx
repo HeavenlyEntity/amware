@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Lock, X } from 'lucide-react'
 
+import { AmwareCrownMark } from '@/components/brand/amware-crown-mark'
 import { PackIcon } from '@/components/icon-pack'
 import { useReducedMotion } from '@/components/AccessibilityProvider'
 import { KINDS, STATUS_LABELS } from '@/content/site/projects'
@@ -383,17 +384,9 @@ export function CaseStudyDrawer({
       >
         <div className="pj-drawer-cover">
           <ProjectCover project={project} sizes="640px" />
-          <svg
-            className="cs-crown"
-            viewBox="0 0 28 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M2 18h24M3 14 2 3l7 5 5-7 5 7 7-5-1 11z" />
-          </svg>
+          <span className="cs-crown" aria-hidden="true">
+            <AmwareCrownMark width={28} />
+          </span>
           <span className="cs-kicker">
             Case study · {index + 1} of {n}
           </span>
