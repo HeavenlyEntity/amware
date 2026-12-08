@@ -16,7 +16,9 @@ export const FREE_EBOOK = {
   pdfPath:
     '/downloads/amware-turn-website-visitors-into-buyers-4e0774d13d6c.pdf',
   steps: [
-    { icon: 'call', label: 'Book the call', sub: '15 min · free' },
+    /* The call step's length is filled in by FreeEbook from the event the
+       button books (30 minutes, or 15 for Build & support). */
+    { icon: 'call', label: 'Book the call', sub: 'free' },
     { icon: 'mail', label: 'Get the ebook', sub: 'after your call' },
     { icon: 'grow', label: 'Win more buyers', sub: 'yours to keep' },
   ],

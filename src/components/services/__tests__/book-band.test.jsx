@@ -37,7 +37,7 @@ describe('BookBand', () => {
     const button = screen.getByRole('button', {
       name: /book a free intro call/i,
     })
-    const refund = screen.getByText('Intro call · 15 min · free')
+    const refund = screen.getByText('Intro call · 30 min · free')
     expect(button).toHaveAttribute('data-cal-namespace', 'intro-call-services')
     expect(
       note.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING

@@ -9,17 +9,22 @@ import { DIAGNOSTIC_SLUG } from '@/lib/services/deposit-terms'
 
 export const revalidate = 60
 
+/* Title and description from the hiring messaging plan (section 6.1). They
+   carry the resume headline's keywords, since meta keywords themselves are
+   ignored by search engines: fractional CTO, SaaS, B2B SaaS, internal
+   tools, platform modernization, technical debt, NetSuite, AI. The share
+   cards below keep the credentials worded as on /about. */
+const HOME_TITLE =
+  'Alec Mingione | Fractional CTO | SaaS, B2B SaaS and Internal Tools | Platform Modernization, NetSuite'
+const HOME_DESCRIPTION =
+  'Fractional CTO and interim VP Engineering. I modernize the software a business runs on: B2B SaaS you sell, or internal tools your team lives in. Technical debt, platform modernization, NetSuite, AI roadmap. Phoenix, 9am-5pm MST.'
+
 export const metadata = withSocialImage(
   {
     title: {
-      absolute: 'Alec Mingione | Fractional CTO & AI Systems Consultant',
+      absolute: HOME_TITLE,
     },
-    /* Meta keywords are ignored by search engines, so the credentials live
-       in the visible copy and descriptions instead, worded exactly as they
-       appear on /about: a Woz U certificate signed by Steve Wozniak, who
-       founded the school, and Brian Meece's mentorship. */
-    description:
-      'Phoenix-based fractional CTO and AI systems consultant. Alec Mingione gives founders senior ownership of architecture, AI and Next.js engineering.',
+    description: HOME_DESCRIPTION,
     authors: [{ name: 'Alec Mingione', url: '/about' }],
     creator: 'Alec Mingione',
     publisher: 'AMWARE Technologies LLC',
@@ -29,7 +34,7 @@ export const metadata = withSocialImage(
       locale: 'en_US',
       url: '/',
       siteName: 'AMWARE',
-      title: 'Alec Mingione | Fractional CTO & AI Systems Consultant',
+      title: HOME_TITLE,
       description:
         'Fractional CTO and AI systems consultant. Woz U certified, with a certificate signed by Apple co-founder Steve Wozniak, and mentored by Brian Meece, founder of RocketHub and Green Light Go.',
     },
@@ -37,7 +42,7 @@ export const metadata = withSocialImage(
       card: 'summary_large_image',
       site: '@AmwareDotDev',
       creator: '@AmwareDotDev',
-      title: 'Alec Mingione | Fractional CTO & AI Systems Consultant',
+      title: HOME_TITLE,
       description:
         'Fractional CTO and AI systems consultant. Woz U certificate signed by Steve Wozniak; mentored by Brian Meece of RocketHub and Green Light Go.',
     },

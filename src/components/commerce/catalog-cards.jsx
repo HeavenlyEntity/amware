@@ -12,7 +12,7 @@ import {
   TONE,
 } from '@/components/commerce/DepositRiskReversal'
 import { IntroCallTerms } from '@/components/commerce/IntroCallTerms'
-import { calLinkFromUrl } from '@/lib/commerce/calLink'
+import { calLinkFromUrl, introCallMinutes } from '@/lib/commerce/calLink'
 import { depositPlanId, planId } from '@/lib/commerce/whopEnv'
 import { checkoutRoute } from '@/lib/commerce/checkoutRoute'
 import { usd } from '@/lib/commerce/money'
@@ -315,11 +315,13 @@ function ServiceAction({
                 (TONE[tone] ?? TONE.default).fine
               )}
             >
-              Intro call · 15 min · free
+              Intro call · {introCallMinutes(booking)} min · free
             </p>
           </>
         ) : (
-          <IntroCallTerms tone={tone}>{bookButton}</IntroCallTerms>
+          <IntroCallTerms tone={tone} minutes={introCallMinutes(booking)}>
+            {bookButton}
+          </IntroCallTerms>
         )
       ) : depositPlan ? (
         <DepositRiskReversal tone={tone}>

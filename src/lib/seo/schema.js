@@ -26,6 +26,10 @@ const knowsAbout = [
   'TypeScript',
   'Oracle NetSuite integrations',
   'Technical due diligence',
+  'Platform modernization',
+  'Technical debt reduction',
+  'B2B SaaS',
+  'Internal tools',
 ]
 
 export function personSchema() {

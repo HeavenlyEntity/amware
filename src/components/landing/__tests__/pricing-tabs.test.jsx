@@ -156,7 +156,7 @@ describe('Pricing retainers and the free intro call', () => {
     const terms = within(card).getByRole('note', {
       name: 'What the intro call is',
     })
-    expect(terms).toHaveTextContent('Start with a free 15-minute call.')
+    expect(terms).toHaveTextContent('Start with a free 30-minute call.')
     expect(terms).toHaveTextContent('Free ebook included')
     expect(terms).toHaveTextContent('Turn Website Visitors Into Buyers')
     expect(within(terms).getByRole('list')).toHaveAccessibleName(
@@ -165,7 +165,7 @@ describe('Pricing retainers and the free intro call', () => {
     expect(terms.compareDocumentPosition(book)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     )
-    const fine = within(card).getByText('Intro call · 15 min · free')
+    const fine = within(card).getByText('Intro call · 30 min · free')
     expect(book.compareDocumentPosition(fine)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     )

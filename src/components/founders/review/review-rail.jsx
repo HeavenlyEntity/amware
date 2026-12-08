@@ -110,7 +110,7 @@ export function ReviewRail({ sent, replyBy }) {
         </p>
         <p className="rv-line m-0">
           <MapPin className="size-4" aria-hidden="true" />
-          Phoenix, Arizona. Mon to Fri, 9:00 am to 6:00 pm (MST).
+          Phoenix, Arizona. Mon to Fri, 9am to 5pm MST.
         </p>
         <div className="rv-else">
           <p className="amw-kicker m-0">Elsewhere</p>

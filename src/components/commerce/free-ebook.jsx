@@ -1,3 +1,4 @@
+import { INTRO_CALL_MINUTES } from '@/lib/commerce/calLink'
 import Image from 'next/image'
 import { CalendarCheck, Mail, TrendingUp } from 'lucide-react'
 import { FREE_EBOOK } from '@/content/site/free-ebook'
@@ -22,7 +23,11 @@ const ICON = { call: CalendarCheck, mail: Mail, grow: TrendingUp }
  * `tone` is IntroCallTerms' TONE entry, so the text reads on a regular card
  * and on a popular card's deep teal.
  */
-export function FreeEbook({ tone, className = '' }) {
+export function FreeEbook({
+  tone,
+  className = '',
+  minutes = INTRO_CALL_MINUTES,
+}) {
   const { kicker, title, steps } = FREE_EBOOK
   return (
     <div className={className ? `fe ${className}` : 'fe'}>
@@ -49,7 +54,9 @@ export function FreeEbook({ tone, className = '' }) {
                   <Icon className="h-[15px] w-[15px]" />
                 </span>
                 <p className={`fe-label ${tone.lead}`}>{step.label}</p>
-                <p className={`fe-sub ${tone.body}`}>{step.sub}</p>
+                <p className={`fe-sub ${tone.body}`}>
+                  {step.icon === 'call' ? `${minutes} min · free` : step.sub}
+                </p>
               </li>
             )
           })}

@@ -59,7 +59,7 @@ describe('ServicesHero', () => {
   it('names the free call, without a price or a refund term', () => {
     for (const value of [booking, null]) {
       const { container, unmount } = render(<ServicesHero booking={value} />)
-      expect(screen.getByText('Intro call · 15 min · free')).toBeInTheDocument()
+      expect(screen.getByText('Intro call · 30 min · free')).toBeInTheDocument()
       expect(container).not.toHaveTextContent('$')
       expect(container).not.toHaveTextContent(/refund/i)
       unmount()

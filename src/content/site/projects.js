@@ -156,8 +156,8 @@ export const projects = [
       team: {
         size: 0,
         label: 'CTO-led',
-        /* TODO(alec): "CTO since 2024" isn't in about.js. Confirm it. */
-        note: 'Alec has been CTO at EdenKode since 2024. The guiding decision: AI drafts, humans decide.',
+        /* Start date confirmed 2026-12-04, matching the public resume. */
+        note: 'Alec has been CTO at EdenKode since April 2025. The guiding decision: AI drafts, humans decide.',
       },
       stack: ['AI scoring', 'Data room', 'NDA signing', 'Billing'],
     },

@@ -192,7 +192,7 @@ describe('catalog cards', () => {
     const book = screen.getByRole('button', { name: 'Book a free intro call' })
     expect(screen.queryByRole('button', { name: /reserve/i })).toBeNull()
     const terms = screen.getByRole('note', { name: 'What the intro call is' })
-    expect(terms).toHaveTextContent('Start with a free 15-minute call.')
+    expect(terms).toHaveTextContent('Start with a free 30-minute call.')
     expect(terms).toHaveTextContent('Free ebook included')
     expect(terms).toHaveTextContent('Turn Website Visitors Into Buyers')
     expect(terms).not.toHaveTextContent(/audit prompt/i)
@@ -208,7 +208,7 @@ describe('catalog cards', () => {
     )
     fireEvent.click(book)
     expect(screen.queryByRole('dialog')).toBeNull()
-    const fine = screen.getByText('Intro call · 15 min · free')
+    const fine = screen.getByText('Intro call · 30 min · free')
     expect(terms.compareDocumentPosition(book)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     )
@@ -379,7 +379,7 @@ describe('catalog cards', () => {
     const button = screen.getByRole('button', {
       name: 'Book a free intro call',
     })
-    const fine = screen.getByText('Intro call · 15 min · free')
+    const fine = screen.getByText('Intro call · 30 min · free')
     expect(note.compareDocumentPosition(button)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     )
