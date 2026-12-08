@@ -10,8 +10,11 @@ import {
   SETUP_INTROS,
   SETUP_STEPS,
   START_WITH_PRO,
+  UPDATES_NO_END,
+  updatesTerm,
 } from '../../content/site/warekit'
 import { checkoutRoute } from './checkoutRoute'
+import { isRenewalPrice } from './licenseTerm'
 
 /*
  * What the NetSuite storefront may say about each kit.
@@ -47,6 +50,8 @@ export const developersLabel = (n) => plural(n, 'developer')
 export const accountsLabel = (n) => plural(n, 'NetSuite account')
 const money = (price) =>
   typeof price === 'number' ? `$${price.toFixed(2)}` : ''
+/* A renewal price counts only as a finite number above zero. */
+const renewal = (price) => (isRenewalPrice(price) ? price : null)
 const productHref = (states, id) => `/products/${states[id].slug}`
 
 function plannedEditions() {
@@ -56,6 +61,7 @@ function plannedEditions() {
       editions[`${name}-${tier}`] = {
         state: 'planned',
         price: null,
+        renewalPrice: null,
         seats,
         netsuiteAccounts: TIER_ACCOUNTS[tier],
         slug: `warekit-${stack}-${tier}`,
@@ -90,6 +96,7 @@ export function editionStates(rows) {
     editions[id] = {
       state,
       price: row.price ?? null,
+      renewalPrice: renewal(row.renewalPrice),
       ...kitLimits(row, editions[id].seats),
       slug: row.slug,
     }
@@ -132,6 +139,14 @@ function limitsLine(id, states) {
   ].join(' · ')
 }
 
+/* The term, with the renewal price named only while the edition is on sale
+   and its row has one. */
+function updatesCell(id, states) {
+  const price =
+    stateOf(states, id) === 'ready' ? renewal(states[id].renewalPrice) : null
+  return updatesTerm(price === null ? '' : money(price))
+}
+
 export function editionView(edition, states) {
   const state = stateOf(states, edition.id)
   const planned = state === 'planned'
@@ -154,6 +169,11 @@ export function editionView(edition, states) {
       planned: 'Planned',
     }[state],
     priceSub: state === 'ready' ? `One-time · ${limits}` : limits,
+    // TODO(alec): confirm this wording.
+    term:
+      tierOf(edition.id) === 'lite'
+        ? null
+        : `Updates: ${updatesCell(edition.id, states)}`,
     tier: tierOf(edition.id),
     paid: state === 'ready',
     cta: planned ? 'Get notified' : edition.cta,
@@ -178,6 +198,9 @@ function liveCell(kind, id, states) {
   if (kind === 'developers') return String(limitsOf(states, id).seats)
   if (kind === 'accounts') {
     return String(limitsOf(states, id).netsuiteAccounts ?? 'Not tracked')
+  }
+  if (kind === 'updates') {
+    return tierOf(id) === 'lite' ? UPDATES_NO_END : updatesCell(id, states)
   }
   const state = stateOf(states, id)
   if (kind === 'status') return STATUS_LABELS[state]
@@ -284,44 +307,75 @@ function insideWhy(seats, states) {
   ]
 }
 
-function connectedRec(answers, states) {
-  const { sessions, seats } = answers
-  if (sessions === 'pg') {
-    const why =
-      stateOf(states, 'next-lite') === 'free'
-        ? 'Postgres sessions are a viable architecture, and Lite is free. Move to Pro if you later want sessions kept in NetSuite.'
-        : 'Postgres sessions are a viable architecture.'
-    return picked('Next / Lite', [why], 'next-lite', 'Get Lite', states)
+/* The same question for both families: whether the paid modules are wanted.
+   `ids` are the family's three edition ids, Lite, Pro and Team. */
+function modulesRec(answers, states, { names, ids, family, ask }) {
+  const { modules, seats } = answers
+  if (modules === 'no') {
+    // TODO(alec): confirm this wording.
+    /* "Free" is a claim about what is on sale, so it is left out until true. */
+    const why = `Lite is the whole architecture${
+      stateOf(states, ids[0]) === 'free' ? ', and it is free' : ''
+    }. Move to Pro when you want the modules built for you.`
+    return picked(names[0], [why], ids[0], 'Get Lite', states)
   }
-  if (sessions !== 'ns') {
+  if (modules !== 'yes') {
     return {
       kicker: 'So far',
-      name: 'A Next.js edition',
-      why: 'Tell me where sessions should live and I will narrow it to one edition.',
-      cta: 'See Next editions',
-      action: { type: 'family', family: 'connected' },
+      name: ask.name,
+      // TODO(alec): confirm this wording.
+      why: 'Tell me whether you need the Pro modules and I will narrow it to one edition.',
+      cta: ask.cta,
+      action: { type: 'family', family },
     }
   }
   return seats === 'five'
     ? picked(
-        'Next / Team',
-        [
-          'The Pro codebase with sessions in NetSuite, licensed for up to five developers.',
-        ],
-        'next-team',
+        names[2],
+        // TODO(alec): confirm this wording.
+        ['The Pro codebase, licensed for up to five developers.'],
+        ids[2],
         'Buy Team',
         states
       )
     : picked(
-        'Next / Pro',
+        names[1],
+        // TODO(alec): confirm this wording. One developer needs Pro, not Team.
         [
-          'Sessions live in NetSuite with caching to reduce repeated reads. One developer is all you need.',
+          'Pro adds licensing, roles and a typed data layer. One developer is all you need.',
         ],
-        'next-pro',
+        ids[1],
         'Buy Pro',
         states
       )
 }
+
+const connectedRec = (answers, states) =>
+  modulesRec(answers, states, {
+    names: ['Next / Lite', 'Next / Pro', 'Next / Team'],
+    ids: ['next-lite', 'next-pro', 'next-team'],
+    family: 'connected',
+    ask: { name: 'A Next.js edition', cta: 'See Next editions' },
+  })
+
+/* While React Pro and Team are planned there is nothing to choose between, so
+   the pick stays Lite whatever the modules answer is. Once either is on sale
+   the same rule as the Next family applies. */
+const insideRec = (answers, states) =>
+  ['react-pro', 'react-team'].every((id) => stateOf(states, id) === 'planned')
+    ? picked(
+        'React / Lite',
+        insideWhy(answers.seats, states),
+        'react-lite',
+        'Get Lite',
+        states
+      )
+    : modulesRec(answers, states, {
+        names: ['React / Lite', 'React / Pro', 'React / Team'],
+        ids: ['react-lite', 'react-pro', 'react-team'],
+        family: 'inside',
+        ask: { name: 'A React edition', cta: 'See React editions' },
+      })
 
 /* Past five developers is past Team, so the quiz ends at a conversation. */
 function enterpriseRec(where) {
@@ -350,13 +404,7 @@ export function recommendEdition(answers, states) {
   }
   if (answers.seats === 'more') return enterpriseRec(answers.where)
   if (answers.where === 'inside') {
-    return picked(
-      'React / Lite',
-      insideWhy(answers.seats, states),
-      'react-lite',
-      'Get Lite',
-      states
-    )
+    return insideRec(answers, states)
   }
   if (answers.where === 'connected') return connectedRec(answers, states)
   return {

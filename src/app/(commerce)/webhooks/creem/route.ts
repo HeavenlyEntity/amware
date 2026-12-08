@@ -6,6 +6,7 @@ import { creemEnvironment } from '@/lib/commerce/creemEnv'
 import { activeAccounts, licenseLimits, tierRank } from '@/lib/commerce/license'
 import {
   attachPurchase,
+  attachRenewal,
   expectedProductIds,
   licenseIdFrom,
   quoteProductIdFor,
@@ -13,6 +14,12 @@ import {
   relationId,
 } from '@/lib/commerce/licenseRecord'
 import { revokeLicenseAccess } from '@/lib/commerce/licenseRevoke'
+import { restoreLicenseAccess } from '@/lib/commerce/licenseRestore'
+import {
+  TERM_TIERS,
+  renewalReturn,
+  termState,
+} from '@/lib/commerce/licenseTerm'
 import { reserveSeat } from '@/lib/commerce/licenseSeats'
 import { listSeats } from '@/lib/commerce/seats'
 import { onboardingPath } from '@/lib/commerce/onboardingLink'
@@ -20,6 +27,7 @@ import { inviteToRepo } from '@/lib/commerce/githubInvite'
 import {
   sendAccessLinkEmail,
   sendBoilerplateConfirmationEmail,
+  sendRenewalConfirmationEmail,
 } from '@/lib/commerce/fulfillment'
 
 export const dynamic = 'force-dynamic'
@@ -90,6 +98,11 @@ export async function POST(req) {
  * `revokeLicenseAccess`, which is flagged off by default). Creem does not
  * touch the license key on a refund; the report route treats a license below
  * Pro as invalid, so the key needs no action here.
+ *
+ * A refunded renewal is different: it only takes its 12 months back. The date
+ * is recomputed, and nothing else moves: no tier change, no revoke, no flag.
+ * Access that has already ended is not given or taken here; the daily job
+ * cuts off on the new, earlier date.
  * ---------------------------------------------------------------------- */
 
 /* An id from a value that is either the id itself or an object carrying it.
@@ -227,7 +240,11 @@ async function handleRefund(event) {
      failure past this point must not 500: Creem's retry would do nothing.
      It is logged and the license is flagged for a person instead. */
   try {
-    await moveLicenseDown(payload, licenseId, before)
+    if (purchase.kind === 'renewal') {
+      await recomputeTier(payload, licenseId)
+    } else {
+      await moveLicenseDown(payload, licenseId, before)
+    }
   } catch (err) {
     console.error('Refund license update failed for order', orderId, err)
     await flagForReview(payload, licenseId).catch(() => {})
@@ -574,8 +591,14 @@ async function handleCheckout(event) {
         creemProductId &&
         creemProductId === quoteProductIdFor(license, env)
     )
+  /* A renewal pays for 12 more months of updates on a license it names. It
+     grants no tier and carries no key. A payment that says both "renewal" and
+     "upgrade" lines up with neither and is refused below. */
+  const isRenewal = isBoilerplate && meta.renewal === '1'
   const grantsTier: string | null = isBoilerplate
-    ? isQuote
+    ? isRenewal
+      ? null
+      : isQuote
       ? 'enterprise'
       : upgradeTarget || item?.tier || null
     : null
@@ -598,12 +621,13 @@ async function handleCheckout(event) {
     item,
     license,
     upgrade: upgradeTarget,
+    renewal: isRenewal,
     env,
   })
   const productMismatch =
     item &&
     creemProductId &&
-    (upgradeTarget || expected.length > 0) &&
+    (upgradeTarget || isRenewal || expected.length > 0) &&
     !expected.includes(creemProductId)
 
   /* A license named in metadata is usable only if it is on the stack being
@@ -619,8 +643,27 @@ async function handleCheckout(event) {
       license.stack === item?.stack &&
       (license.creemEnvironment || 'production') === env
     )
-  // An upgrade only means something on the license it names.
-  const upgradeWithoutLicense = namedLicenseUnusable || (isUpgrade && !license)
+  // An upgrade or a renewal only means something on the license it names.
+  const upgradeWithoutLicense =
+    namedLicenseUnusable || ((isUpgrade || isRenewal) && !license)
+  /* Only Pro and Team renew themselves, and only at their own product: Team
+     paying the Pro renewal price would short the license. A payment that is
+     also marked as an upgrade is not a renewal. */
+  const renewalRefused = Boolean(
+    isRenewal &&
+      license &&
+      (!TERM_TIERS.includes(license.tier) ||
+        item?.tier !== license.tier ||
+        meta.upgrade)
+  )
+  /* What this order actually paid, in dollars, for the receipt: the order's
+     `amount_paid` (cents; a discount or tax can make it differ from
+     `amount`), falling back to `amount`. Never the product row's price. */
+  const paidCents = obj.order?.amount_paid ?? amount
+  const paidPrice =
+    typeof paidCents === 'number' && Number.isFinite(paidCents)
+      ? paidCents / 100
+      : null
 
   // Create the Purchase first (need its id to sign the access token).
   let purchase
@@ -636,7 +679,7 @@ async function handleCheckout(event) {
         creemEnvironment: env,
         creemOrderId: orderId,
         creemRequestId: requestId || undefined,
-        licenseKey: licenseKey || undefined,
+        licenseKey: isRenewal ? undefined : licenseKey || undefined,
         amount,
         currency,
         githubUsername: githubUsername || undefined,
@@ -644,9 +687,12 @@ async function handleCheckout(event) {
           typeof subscriptionId === 'string' ? subscriptionId : undefined,
         status: 'paid',
         subscriptionStatus: subscriptionId ? 'active' : undefined,
+        ...(isBoilerplate
+          ? { kind: isRenewal ? 'renewal' : isUpgrade ? 'upgrade' : 'sale' }
+          : {}),
         fulfillmentStatus: upgradeRefused
           ? 'failed'
-          : isUpgrade
+          : isUpgrade || isRenewal
           ? 'not_required'
           : isBoilerplate
           ? 'pending_invite'
@@ -684,6 +730,12 @@ async function handleCheckout(event) {
         data: { fulfillmentStatus: 'failed' },
       })
       .catch(() => {})
+    /* A refused renewal took the money and added no time: a person must see
+       it on the license, not only in a scan of failed rows. */
+    if (isRenewal && license?.id)
+      await flagForReview(payload, license.id).catch((err) =>
+        console.error('Renewal review flag failed for order', orderId, err)
+      )
   } else if (engagement || creemDelivered) {
     // Neither needs delivery from here. A retainer is scheduled with the
     // client out of band, and Creem sends a digital product's file itself.
@@ -703,6 +755,113 @@ async function handleCheckout(event) {
         data: { fulfillmentStatus: 'failed' },
       })
       .catch(() => {})
+    /* A renewal naming a license that exists but cannot take it is flagged on
+       that license. One naming no license that exists has nothing to flag:
+       the row's `failed` status is what a person finds. */
+    if (isRenewal && license?.id)
+      await flagForReview(payload, license.id).catch((err) =>
+        console.error('Renewal review flag failed for order', orderId, err)
+      )
+  } else if (renewalRefused) {
+    /* The money is in, but this renewal does not fit the license: no paid
+       Pro or Team tier, another tier's product, or marked as an upgrade too.
+       Nothing is attached, so no date moves; a person decides. */
+    console.error('Renewal does not fit its license for order', orderId, {
+      license: license.id,
+      tier: license.tier ?? null,
+    })
+    await payload
+      .update({
+        collection: 'purchases',
+        id: purchase.id,
+        overrideAccess: true,
+        data: { fulfillmentStatus: 'failed' },
+      })
+      .catch(() => {})
+    await flagForReview(payload, license.id).catch((err) =>
+      console.error('Renewal review flag failed for order', orderId, err)
+    )
+  } else if (isRenewal) {
+    /* Every check has passed, so the row can join the license now. Attaching
+       is what adds the 12 months. It throws on a database failure, and the
+       sale is already recorded, so that is logged and said on the row. Same
+       repo, same key: nothing is invited, no access link is signed and there
+       is no onboarding. The only access work is giving it back when the
+       renewal ends a withdrawal, and that goes by the license as it is read
+       now, never the copy read above. */
+    /* The end date before this renewal, to tell whether attaching moved it. */
+    const before = termState(license, new Date()).until
+    let fresh: any = null
+    try {
+      fresh = await attachRenewal(payload, { purchase, license })
+    } catch (err) {
+      console.error('Renewal attach failed for order', orderId, err)
+      // Visible from the license too, not only to someone scanning failed rows.
+      await flagForReview(payload, license.id).catch((e) =>
+        console.error('Renewal review flag failed for order', orderId, e)
+      )
+      await payload
+        .update({
+          collection: 'purchases',
+          id: purchase.id,
+          overrideAccess: true,
+          data: { fulfillmentStatus: 'failed' },
+        })
+        .catch(() => {})
+    }
+    const term = fresh ? termState(fresh, new Date()) : null
+    /* A renewal that did not move the end date was charged and added nothing
+       (a license whose original sale was refunded keeps its stored date and
+       ignores renewals). No receipt claims a new date and no access is given
+       back for it: a person decides, from the flag and the failed row. */
+    const moved = term
+      ? before
+        ? renewalReturn(term.until, before) === 'done'
+        : Boolean(term.until)
+      : false
+    if (fresh && !moved) {
+      console.error('Renewal did not move the end date for order', orderId, {
+        license: license.id,
+      })
+      await flagForReview(payload, license.id).catch((e) =>
+        console.error('Renewal review flag failed for order', orderId, e)
+      )
+      await payload
+        .update({
+          collection: 'purchases',
+          id: purchase.id,
+          overrideAccess: true,
+          data: { fulfillmentStatus: 'failed' },
+        })
+        .catch(() => {})
+    }
+    /* `moved` implies an end date in force; the check says so to the type
+       checker too. */
+    if (fresh && moved && term?.until) {
+      let restored = false
+      try {
+        if (fresh.accessWithdrawnAt && !term.ended) {
+          const result = await restoreLicenseAccess(payload, fresh)
+          /* "Access is back for everyone" only when nobody's invitation was
+             refused; a refused seat is already flagged for a person. */
+          restored = result.state === 'restored' && result.failed === 0
+        }
+      } catch (err) {
+        console.error('Renewal restore failed for order', orderId, err)
+      }
+      // Best-effort: the date is recorded either way.
+      try {
+        await sendRenewalConfirmationEmail({
+          to: fresh.ownerEmail,
+          kitName: item.name,
+          until: term.until,
+          price: paidPrice,
+          restored,
+        })
+      } catch {
+        console.error('Renewal confirmation email failed for order', orderId)
+      }
+    }
   } else if (upgradeRefused) {
     console.error('Upgrade paid on a license below Pro for order', orderId, {
       license: license.id,
