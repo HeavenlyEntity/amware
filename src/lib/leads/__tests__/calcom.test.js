@@ -5,6 +5,7 @@ import {
   callKind,
   parseCalEvent,
   stageFor,
+  trackOfEvent,
   verifyCalSignature,
 } from '../calcom'
 import { advanceStage } from '../stages'
@@ -71,6 +72,22 @@ describe('callKind', () => {
 })
 
 describe('parseCalEvent', () => {
+  it('reads MEETING_ENDED flat or nested under payload', () => {
+    const flat = {
+      triggerEvent: 'MEETING_ENDED',
+      uid: 'bk_1',
+      attendees: [{ email: 'Dana@Example.com' }],
+    }
+    const nested = { triggerEvent: 'MEETING_ENDED', payload: { ...flat } }
+    for (const body of [flat, nested]) {
+      expect(parseCalEvent(body)).toEqual({
+        action: 'ended',
+        email: 'dana@example.com',
+        bookingUid: 'bk_1',
+      })
+    }
+  })
+
   it('reads a new booking into the lead and its call', () => {
     expect(parseCalEvent(booking('BOOKING_CREATED'))).toEqual({
       action: 'booked',
@@ -82,6 +99,7 @@ describe('parseCalEvent', () => {
         foundVia: 'Referrals or word of mouth',
         helpWith: 'Bookings keep failing.',
       },
+      track: 'consulting',
       call: {
         kind: 'intro',
         bookingUid: 'bk_1',
@@ -89,6 +107,17 @@ describe('parseCalEvent', () => {
         startsAt: '2026-11-20T17:00:00Z',
       },
     })
+  })
+
+  it('files the Build & support call under build, as an intro call', () => {
+    const event = parseCalEvent(
+      booking('BOOKING_CREATED', { type: 'build-intro-call' })
+    )
+    expect(event.track).toBe('build')
+    expect(event.call.kind).toBe('intro')
+    expect(trackOfEvent('intro-call')).toBe('consulting')
+    expect(trackOfEvent('strategy-call')).toBe('consulting')
+    expect(trackOfEvent(undefined)).toBe('consulting')
   })
 
   it('keeps the old uid on a reschedule so the same call moves', () => {

@@ -25,7 +25,7 @@ export function BuiltPanel() {
           </Link>
           {/* No figure: the free intro call is the advisory side's way in
               (owner decision 2026-11-13). */}
-          <span className="pj-kicker">Intro call · 15 min · free</span>
+          <span className="pj-kicker">Intro call · 30 min · free</span>
         </div>
       </div>
       <ol className="pr-process" aria-label="How a build engagement runs">

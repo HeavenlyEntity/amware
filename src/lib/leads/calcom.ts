@@ -26,6 +26,21 @@ export function verifyCalSignature(
 
 export type CallKind = 'intro' | 'strategy' | 'other'
 
+/** Which side of the business a lead came in through. */
+export type LeadTrack = 'consulting' | 'build'
+
+/* The Build & support side's events by exact slug. Its booking questions
+   reuse the identifiers below (business_name, online_at, help_with), so a
+   build booking fills the same profile fields. */
+const BUILD_EVENT_SLUGS = new Set(['build-intro-call'])
+
+/** Build for the Build & support call; every other event is the
+    consulting side's. */
+export function trackOfEvent(slug: unknown): LeadTrack {
+  const s = typeof slug === 'string' ? slug.trim().toLowerCase() : ''
+  return BUILD_EVENT_SLUGS.has(s) ? 'build' : 'consulting'
+}
+
 /* The booking-question identifiers to use in Cal.com for both calls. They
    are listed in docs/design/2026-11-12-services-advisory/intro-call-form.md;
    a question with any other identifier is ignored. */
@@ -50,6 +65,7 @@ export type CalEvent =
       name: string
       phone: string | null
       answers: LeadAnswers
+      track: LeadTrack
       call: {
         kind: CallKind
         bookingUid: string
@@ -89,8 +105,11 @@ export const normalizeEmail = (email: unknown): string =>
 export function parseCalEvent(body: any): CalEvent {
   const trigger = body?.triggerEvent
   if (trigger === 'MEETING_ENDED') {
-    const email = normalizeEmail(body?.attendees?.[0]?.email)
-    const bookingUid = text(body?.uid)
+    /* Sent flat by Cal.com today; read a nested `payload` too, so a change
+       of shape never silently drops the after-call ebook. */
+    const b = body?.payload?.uid ? body.payload : body
+    const email = normalizeEmail(b?.attendees?.[0]?.email)
+    const bookingUid = text(b?.uid)
     if (!email || !bookingUid) {
       return { action: 'ignored', reason: 'meeting without attendee or uid' }
     }
@@ -130,6 +149,7 @@ export function parseCalEvent(body: any): CalEvent {
       text(attendee.phoneNumber) ||
       null,
     answers,
+    track: trackOfEvent(p.type),
     call: {
       kind: callKind(p.type, p.length),
       bookingUid,

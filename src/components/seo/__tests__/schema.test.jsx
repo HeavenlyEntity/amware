@@ -81,8 +81,9 @@ describe('server HTML that crawlers read', () => {
 
   it('renders each stat once, not twice', () => {
     const { container } = render(<Stats />)
-    expect(container.textContent).not.toMatch(/22 ?Companies|40\+40\+/)
-    expect(container.textContent).toContain('2Companies Founded')
+    expect(container.textContent).not.toMatch(/Companies Founded|40\+40\+/)
+    expect(container.textContent).toContain('30+Application Teams Served')
+    expect(container.textContent).not.toMatch(/30\+30\+/)
     expect(container.textContent).toContain('2.2xDaily Laptop Setups')
     expect(container.textContent).not.toMatch(/40\+|Engineers Mentored/)
   })

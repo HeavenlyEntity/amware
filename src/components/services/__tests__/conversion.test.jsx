@@ -51,7 +51,7 @@ describe('RiskReversal', () => {
     const region = screen.getByRole('region', {
       name: 'Two free calls before you pay a thing.',
     })
-    expect(region).toHaveTextContent(/free 15-minute intro call/i)
+    expect(region).toHaveTextContent(/free 30-minute intro call/i)
     expect(region).toHaveTextContent(/free 45-minute strategy call/i)
     expect(region).toHaveTextContent(/fully refunded if I can’t help/i)
     expect(container).not.toHaveTextContent('$')

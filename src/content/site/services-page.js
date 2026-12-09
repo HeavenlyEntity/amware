@@ -17,6 +17,13 @@ export const SERVICES_PAGE = {
   /* TODO(alec): confirm the hero and band promises ("find what is costing
      you users, and fix it in that order", "find the riskiest problem
      first") and the tools the lede names. */
+  /* One line for the other audience, above the founder-facing hero: the
+     hiring manager or recruiter who landed here by mistake (plan 6.10). */
+  hire: {
+    lead: 'Looking for interim or contract engineering leadership for the software your business runs on?',
+    link: 'See For hiring managers',
+    href: '/hire',
+  },
   hero: {
     /* "SERVICES", not the board's "ENGAGEMENTS": the section below is
        already // SEC.01 / ENGAGEMENTS, and two eyebrows saying the same
@@ -27,11 +34,11 @@ export const SERVICES_PAGE = {
     location: 'For founders with an AI-built or vendor-built app',
     title: 'Stop losing users to an app you can’t fix.',
     lede: 'Lovable, Cursor or Bolt got you live, then every prompt started breaking something else. Or your developer went quiet while the bugs, churn and security holes piled up. I step in as your CTO, find what is costing you users, and fix it in that order.',
-    /* Both calls are free since 2026-11-13: the button opens the 15-minute
+    /* Both calls are free since 2026-11-13: the button opens the 30-minute
        intro call, or the contact form when no Cal.com link loaded. */
     cta: 'book a free intro call',
     compare: 'compare engagements',
-    callNote: 'Intro call · 15 min · free',
+    callNote: 'Intro call · 30 min · free',
   },
   /* "Sound familiar?": the dream buyer's own problems, in their words, so
      they recognise themselves before they see a tier. */
@@ -63,7 +70,7 @@ export const SERVICES_PAGE = {
     eyebrow: 'The promise',
     kicker: 'Nothing starts until the scope is agreed',
     title: 'Two free calls before you pay a thing.',
-    copy: 'Start with a free 15-minute intro call, then a free 45-minute strategy call. You leave knowing your highest-priority technical risk and the next move to make. If the Codebase Diagnostic is the right next step, its deposit is fully refunded if I can’t help. Scope is agreed before any work starts, so there are no surprise invoices.',
+    copy: 'Start with a free 30-minute intro call, then a free 45-minute strategy call. You leave knowing your highest-priority technical risk and the next move to make. If the Codebase Diagnostic is the right next step, its deposit is fully refunded if I can’t help. Scope is agreed before any work starts, so there are no surprise invoices.',
   },
   /* Qualify as hard as we sell: the right founders lean in, the wrong ones
      leave before the call.
@@ -121,6 +128,12 @@ export const SERVICES_PAGE = {
           'Both calls are free. You pay nothing until you choose the Codebase Diagnostic, and its deposit is fully refunded if I can’t help.',
       },
     ],
+  },
+  /* Above the retainer cards: the intro call's terms and the free ebook,
+     said once for all three instead of in every card (2026-11-13). */
+  introStrip: {
+    lead: 'Every retainer starts with a free 30-minute call.',
+    body: 'A quick hello to see whether we’re a fit, before you pay for anything. The retainer is scoped and priced on the call.',
   },
   band: {
     eyebrow: { index: '02', label: 'Start here' },

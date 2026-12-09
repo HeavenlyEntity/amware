@@ -1,4 +1,5 @@
 import type { CalEvent } from './calcom'
+import type { LeadTrack } from './calcom'
 import { normalizeEmail, stageFor } from './calcom'
 import { withLeadLock } from './lock'
 import { advanceStage } from './stages'
@@ -42,20 +43,27 @@ const callsOf = (lead: any): any[] =>
 
 type Result = 'created' | 'updated' | 'unchanged' | 'ignored'
 
+/** Filled in by recordCalEvent. `ebookTo` is set when a lead's first intro
+    call has just ended: who earns the free ebook. A retried MEETING_ENDED,
+    a second intro call, or a strategy call earns nothing. */
+export type RecordMeta = { ebookTo?: { email: string; name: string } }
+
 export async function recordCalEvent(
   payload: PayloadLike,
-  event: CalEvent
+  event: CalEvent,
+  meta: RecordMeta = {}
 ): Promise<Result> {
   if (event.action === 'ignored') return 'ignored'
   return withLeadLock(payload, event.email, (tx) =>
-    applyCalEvent(payload, event, tx)
+    applyCalEvent(payload, event, tx, meta)
   )
 }
 
 async function applyCalEvent(
   payload: PayloadLike,
   event: Exclude<CalEvent, { action: 'ignored' }>,
-  tx: { req?: any }
+  tx: { req?: any },
+  meta: RecordMeta = {}
 ): Promise<Result> {
   const lead = await findLead(payload, event.email, tx)
 
@@ -64,6 +72,15 @@ async function applyCalEvent(
     const calls = callsOf(lead)
     const call = calls.find((c) => c.bookingUid === event.bookingUid)
     if (!call) return 'ignored'
+    if (call.status === 'completed') return 'unchanged'
+    /* The first intro call to end earns the ebook; any intro call that
+       ended before it already did. */
+    if (
+      call.kind === 'intro' &&
+      !calls.some((c) => c.kind === 'intro' && c.status === 'completed')
+    ) {
+      meta.ebookTo = { email: lead.email, name: lead.name }
+    }
     call.status = 'completed'
     const next = stageFor(call.kind, 'ended')
     await payload.update({
@@ -129,6 +146,7 @@ async function applyCalEvent(
         email: event.email,
         name: event.name,
         source: 'calcom',
+        track: event.track,
         stage: next ?? 'contacted',
         ...profile,
         calls,
@@ -138,10 +156,21 @@ async function applyCalEvent(
     return 'created'
   }
 
+  /* An email sign-up (the AI search checklist) has only the address to
+     name the lead with; the booking's real name replaces it. A name typed
+     by hand or from an earlier booking stays. */
+  const unnamed = !lead.name || normalizeEmail(lead.name) === lead.email
+  /* The first booking decides the track: it is a stronger signal than a
+     download or a contact-form message. After that it stays, so a
+     consulting lead who later books the build call stays consulting unless
+     it is changed by hand. */
+  const firstBooking = callsOf(lead).length === 0
   await payload.update({
     collection: COLLECTION,
     id: lead.id,
     data: {
+      ...(unnamed && event.name ? { name: event.name } : {}),
+      ...(!lead.track || firstBooking ? { track: event.track } : {}),
       ...profile,
       calls,
       ...(next ? { stage: advanceStage(lead.stage, next) } : {}),
@@ -155,7 +184,12 @@ async function applyCalEvent(
     already there for that email as it is. */
 export async function recordContact(
   payload: PayloadLike,
-  { name, email, message }: { name: string; email: string; message?: string }
+  {
+    name,
+    email,
+    message,
+    track = 'consulting',
+  }: { name: string; email: string; message?: string; track?: LeadTrack }
 ): Promise<'created' | 'unchanged'> {
   const address = normalizeEmail(email)
   if (!address) return 'unchanged'
@@ -168,6 +202,7 @@ export async function recordContact(
         name: name || address,
         source: 'contact-form',
         stage: 'contacted',
+        track,
         ...(message ? { helpWith: message } : {}),
       },
       ...onTx(tx),

@@ -1,21 +1,16 @@
 import { Check } from 'lucide-react'
 
+import {
+  AmwareCrownMark,
+  COVER_CROWN_WIDTH,
+} from '@/components/brand/amware-crown-mark'
+
 const ROW_WIDTHS = [78, 62, 84, 56, 72, 66, 80]
 
 function Brand() {
   return (
     <div className="gd-cv-brand">
-      <svg
-        width="14"
-        height="10"
-        viewBox="0 0 28 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      >
-        <path d="M2 18h24M3 14 2 3l7 5 5-7 5 7 7-5-1 11z" />
-      </svg>
+      <AmwareCrownMark width={COVER_CROWN_WIDTH} />
       AMWARE
     </div>
   )

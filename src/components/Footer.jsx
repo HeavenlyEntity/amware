@@ -36,6 +36,7 @@ const catalogLinks = [
 
 const companyLinks = [
   { label: 'About', href: '/about' },
+  { label: 'For hiring managers', href: '/hire' },
   { label: 'Uses', href: '/uses' },
   { label: 'Contact', href: '/contact' },
 ]
@@ -148,12 +149,14 @@ function FooterCard() {
               <div>
                 <h3 className="mb-1 font-semibold">Phoenix, Arizona</h3>
                 <p className="text-zinc-950/70">
-                  Fractional CTO, engineer, and founder
+                  Fractional CTO and interim engineering leader
                   <br />
                   Working with teams everywhere, remote first
                   <br />
                   <span className="amw-mono text-sm">
-                    Mon to Fri, 9:00 am to 6:00 pm (MST)
+                    Mon to Fri, 9am to 5pm MST (Arizona, no daylight saving)
+                    <br />
+                    Replies within 24 to 48 hours
                   </span>
                 </p>
               </div>
@@ -182,6 +185,15 @@ function FooterCard() {
                   <Icon className="h-4 w-4 fill-current" />
                 </a>
               ))}
+              {/* The pause for continuous animation, kept on every page for
+                  WCAG 2.2.2. It used to be a text strip under the footer;
+                  it is now one more round button in this row, set apart by
+                  a hairline because it is a control, not a link out. */}
+              <span aria-hidden="true" className="bg-zinc-950/20 h-6 w-px" />
+              <MotionToggle
+                variant="icon"
+                className="bg-zinc-950/10 text-zinc-950 hover:bg-zinc-950 hover:text-[var(--amw-accent)] aria-pressed:bg-zinc-950 aria-pressed:text-[var(--amw-accent)] focus-visible:outline-zinc-950 transition-all duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:hover:scale-100"
+              />
             </motion.div>
           </div>
         </div>
@@ -210,9 +222,6 @@ export function Footer() {
       style={{ paddingBottom: 'var(--desk-dock-space, 0px)' }}
     >
       <FooterCard />
-      <div className="flex justify-center py-4 text-zinc-700 dark:text-zinc-300">
-        <MotionToggle />
-      </div>
     </footer>
   )
 }

@@ -202,3 +202,16 @@ motion.li:hover {
 .image-card:hover::after {
   opacity: 1;
 } 
+
+/* The AMWARE crown logo at small sizes (components/brand/amware-crown-mark).
+   The logo file is the shape and `color` is the paint, so one file serves
+   dark covers, light covers and the teal tile. The component sets the width
+   and --amw-crown-src; the height follows the file's 900 by 619. */
+.amw-crown-mark {
+  display: inline-block;
+  flex: none;
+  aspect-ratio: 900 / 619;
+  background-color: currentColor;
+  -webkit-mask: var(--amw-crown-src) center / contain no-repeat;
+  mask: var(--amw-crown-src) center / contain no-repeat;
+}

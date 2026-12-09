@@ -173,7 +173,9 @@
 .amw-eyebrow {
   font-family: var(--amw-mono);
   font-size: 0.6875rem;
-  line-height: 1;
+  /* Not 1: a label that wraps on a phone needs air between its lines, or
+     wide-tracked capitals stack into a block. */
+  line-height: 1.7;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   /* Ink variant: meets AA at this size in light mode (the raw accent is 2.4:1). */
@@ -182,6 +184,7 @@
 .amw-kicker {
   font-family: var(--amw-mono);
   font-size: 0.6875rem;
+  line-height: 1.7;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--amw-mut);
@@ -610,6 +613,19 @@
    into a gap three times the template's between the price and the list. */
 .amw-service-body .prose .payload-richtext,
 .amw-service-body .prose .payload-richtext > :first-child {
+  margin-top: 0;
+}
+/* Retainer cards whose call terms sit above the grid: a tighter list, so
+   all three cards fit one screen (2026-11-13). */
+.amw-service-body--compact .prose :where(ul) {
+  margin-block: 0;
+}
+.amw-service-body--compact .prose :where(ul > li) {
+  margin-block: 0.55rem 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.amw-service-body--compact .prose :where(ul > li):first-child {
   margin-top: 0;
 }
 .amw-check,

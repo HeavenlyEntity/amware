@@ -9,12 +9,16 @@ vi.mock('resend', () => ({
 
 import { ContactSubmissions } from '../../collections/ContactSubmissions'
 import {
+  AI_SEARCH_CHECKLIST_SUBJECT,
+  BUILD_INTRO_CALL_URL,
   RED_FLAGS_SUBJECT,
+  isChecklistDownload,
+  isConsultingEnquiry,
   isKitWaitlist,
   kitEnterpriseSubject,
   kitWaitlistSubject,
 } from '../contact-intents'
-import { sendContactEmails } from '../resend'
+import { sendContactEmails, sendEbookAfterCall } from '../resend'
 
 const PDF_PATH = '/downloads/amware-dev-shop-contract-red-flags.pdf'
 
@@ -65,6 +69,16 @@ describe('contact intents', () => {
   it('names the Red Flags subject', () => {
     expect(RED_FLAGS_SUBJECT).toBe('Red Flags checklist')
   })
+
+  it('treats both checklists as downloads, but only the AI search one as a lead', () => {
+    expect(isChecklistDownload(RED_FLAGS_SUBJECT)).toBe(true)
+    expect(isChecklistDownload(AI_SEARCH_CHECKLIST_SUBJECT)).toBe(true)
+    expect(isChecklistDownload('Hello')).toBe(false)
+    expect(isChecklistDownload(undefined)).toBe(false)
+    // The AI search checklist joins Leads when its emailed link is opened.
+    expect(isConsultingEnquiry(AI_SEARCH_CHECKLIST_SUBJECT)).toBe(false)
+    expect(isConsultingEnquiry(RED_FLAGS_SUBJECT)).toBe(false)
+  })
 })
 
 describe('sendContactEmails routing', () => {
@@ -83,6 +97,27 @@ describe('sendContactEmails routing', () => {
     expect(visitor.text).toContain(`https://www.amware.dev${PDF_PATH}`)
     expect(visitor.text).not.toContain('Thanks for reaching out')
     expect(visitor.subject).not.toBe('Thanks for reaching out')
+  })
+
+  it('mails the AI search checklist as a signed click-through link', async () => {
+    vi.stubEnv('PAYLOAD_SECRET', 'test-secret')
+    await sendContactEmails({
+      ...submission(AI_SEARCH_CHECKLIST_SUBJECT),
+      id: 41,
+    })
+    expect(recipients()).toEqual(['owner@amware.dev', 'ada@example.com'])
+    const visitor = send.mock.calls[1][0]
+    expect(visitor.subject).toBe('Your "Does AI Name Your Business?" checklist')
+    // Through amware.dev, so opening it proves the inbox; no address in it.
+    expect(visitor.text).toMatch(
+      /https:\/\/www\.amware\.dev\/get\/checklist\/41\.[A-Za-z0-9_-]{32}/
+    )
+    expect(visitor.text).not.toContain('/downloads/')
+    expect(visitor.text).not.toContain('ada%40')
+    // The Build & support call, never the consulting one.
+    expect(visitor.text).toContain(BUILD_INTRO_CALL_URL)
+    expect(visitor.text).not.toContain('amware/intro-call')
+    expect(visitor.text).not.toContain('Thanks for reaching out')
   })
 
   it('keeps a trailing slash on the site URL out of the PDF link', async () => {
@@ -143,6 +178,14 @@ describe('ContactSubmissions afterChange', () => {
     })
   })
 
+  it('fails the request when the AI search checklist mail does not leave', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    send.mockResolvedValue({ data: null, error: { message: 'bad domain' } })
+    await expect(run(AI_SEARCH_CHECKLIST_SUBJECT)).rejects.toMatchObject({
+      status: 502,
+    })
+  })
+
   it('swallows a mail failure for every other subject', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     send.mockRejectedValue(new Error('resend down'))
@@ -156,5 +199,32 @@ describe('ContactSubmissions afterChange', () => {
   it('sends nothing on update', async () => {
     await run(RED_FLAGS_SUBJECT, 'update')
     expect(send).not.toHaveBeenCalled()
+  })
+})
+
+describe('sendEbookAfterCall', () => {
+  it('mails the ebook link, greeting by first name', async () => {
+    await sendEbookAfterCall({ email: 'dana@example.com', name: 'Dana Reyes' })
+    const mail = send.mock.calls[0][0]
+    expect(mail.to).toBe('dana@example.com')
+    expect(mail.subject).toBe(
+      'Your free ebook: Turn Website Visitors Into Buyers'
+    )
+    expect(mail.text).toContain('Hi Dana,')
+    expect(mail.text).toMatch(
+      /https:\/\/www\.amware\.dev\/downloads\/amware-turn-website-visitors-into-buyers-[0-9a-f]+\.pdf/
+    )
+  })
+
+  it('does not greet an email address by name', async () => {
+    await sendEbookAfterCall({ email: 'a@b.co', name: 'a@b.co' })
+    expect(send.mock.calls[0][0].text.startsWith('Hi,\n')).toBe(true)
+  })
+
+  it('throws when Resend rejects the mail', async () => {
+    send.mockResolvedValue({ data: null, error: { message: 'bad domain' } })
+    await expect(
+      sendEbookAfterCall({ email: 'a@b.co', name: 'A' })
+    ).rejects.toThrow('bad domain')
   })
 })

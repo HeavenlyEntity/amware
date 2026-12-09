@@ -25,6 +25,19 @@ export const identity = {
     institution: 'Woolf University',
     completed: '2026-02',
   },
+  /* How he can be engaged. Confirmed by Alec 2026-12-04 and identical to the
+     public resume and /hire; change all three together. */
+  engagement: {
+    types:
+      'Fractional retainer, part-time or interim leadership, contract (corp-to-corp), technical due diligence',
+    hours: '20 hours a week',
+    availability:
+      '9am-5pm Monday through Friday, Arizona time (MST all year, no daylight saving). Start immediately or in two weeks.',
+    workAuthorization: 'US Citizen',
+    replyTime: '24-48 hours',
+    status:
+      'EdenKode Investor Readiness and Chamoji are in live beta. Oracle NetSuite SuiteCloud SDK PR #865 is merged and live.',
+  },
   summary:
     'Alec Mingione is a Phoenix-based fractional CTO and AI systems consultant. Through AMWARE Technologies LLC he gives founders and growing companies senior technical leadership: software architecture, AI systems, and Next.js, React and TypeScript engineering. Builds that need a full team are delivered with Kingdom Kode, the studio he co-founded.',
 }

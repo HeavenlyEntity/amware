@@ -20,6 +20,15 @@ import { createAccessToken } from '@/lib/commerce/accessToken'
 import { addSeat, removeAccount, removeSeat } from '@/lib/commerce/addSeat'
 import { AccountList, SeatManager } from '@/components/commerce/SeatManager'
 
+/* The usage card is two labelled groups, "Developers" and "NetSuite accounts",
+   each a label, a count ("2 / 5") and a meter. The count is asserted through
+   its group so a test reads the same way a screen reader does. */
+const usageOf = (name) => screen.getByRole('group', { name })
+/* The count alone, exactly: the paragraph beside the group's label. Matching
+   "1 / 5" anywhere in the group would also pass for "1 / 54", because the
+   limit runs straight into the "4 developers left" line that follows it. */
+const usageCount = (name) => usageOf(name).querySelector('h2 + p')?.textContent
+
 const REPO = 'amwaredotdev/warekit-next-netsuite'
 
 const teamProduct = {
@@ -488,7 +497,7 @@ describe('SeatManager', () => {
 
   it('shows seats used against the limit', () => {
     render(<SeatManager token="t" repo={REPO} initialSeats={seats} />)
-    expect(screen.getByText('2 / 5 developers')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('2 / 5')
     expect(screen.getByText(/3 developers left/i)).toBeInTheDocument()
   })
 
@@ -536,7 +545,7 @@ describe('SeatManager', () => {
       />
     )
     expect(screen.getByText('Add your first developer')).toBeInTheDocument()
-    expect(screen.getByText('0 / 1 developers')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('0 / 1')
   })
 
   it('does not claim removing someone on GitHub frees a seat', () => {
@@ -572,6 +581,48 @@ const remove = (username, tok, extra = {}) => {
 }
 
 const writtenSeats = () => update.mock.calls.at(-1)[0].data.seatMembers
+
+describe('while updates have ended', () => {
+  beforeEach(() => {
+    removeFromRepo.mockResolvedValue({ ok: true, state: 'nothing-to-remove' })
+  })
+
+  it('refuses to add a developer while updates have ended, and invites nobody', async () => {
+    world({ license: { updatesComputedUntil: '2020-01-01T00:00:00.000Z' } })
+    const state = await add('newdev')
+    expect(state.error.message).toBe(
+      'Updates for this license ended on 1 January 2020, so developers can be added again once it is renewed. Nothing was charged and nobody was invited.'
+    )
+    expect(inviteToRepo).not.toHaveBeenCalled()
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it('still lets the owner remove a developer while updates have ended', async () => {
+    world({
+      license: {
+        updatesComputedUntil: '2020-01-01T00:00:00.000Z',
+        seatMembers: invited('owner', 'dev2'),
+      },
+    })
+    const state = await remove('dev2')
+    expect(state.error).toBeNull()
+    expect(state.removed.username).toBe('dev2')
+  })
+
+  it('shows the reason instead of the add form when adding is locked', () => {
+    render(
+      <SeatManager
+        token="t"
+        initialSeats={{ used: ['owner'], limit: 5 }}
+        addLockedReason="Renew to add developers."
+      />
+    )
+    expect(screen.getByText('Renew to add developers.')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Add to the license' })
+    ).toBeNull()
+  })
+})
 
 describe('removeSeat', () => {
   beforeEach(() => {
@@ -1136,7 +1187,7 @@ describe('SeatManager remove buttons', () => {
 
     const status = await screen.findByRole('status')
     expect(status).toHaveTextContent(/@octocat removed/i)
-    expect(screen.getByText('1 / 5 developers')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('1 / 5')
     expect(screen.queryByRole('button', { name: 'Remove @octocat' })).toBeNull()
   })
 
@@ -1152,7 +1203,7 @@ describe('SeatManager remove buttons', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/seat is kept/i)
     error.mockRestore()
-    expect(screen.getByText('2 / 5 developers')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('2 / 5')
   })
 
   it('says access was left as it is, and offers contact, when this license did not create it', async () => {
@@ -1170,7 +1221,7 @@ describe('SeatManager remove buttons', () => {
       'href',
       '/contact'
     )
-    expect(screen.getByText('1 / 5 developers')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('1 / 5')
   })
 
   it('does not claim access was lost when it was kept and the seat could not be freed', async () => {
@@ -1187,7 +1238,7 @@ describe('SeatManager remove buttons', () => {
     expect(status).toHaveTextContent(/could not free the seat/i)
     expect(status).toHaveTextContent(/press remove again/i)
     expect(status).toHaveTextContent(/repository access was not changed/i)
-    expect(screen.getByText('2 / 5 developers')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('2 / 5')
   })
 
   it('tells the owner to press Remove again when access went but the seat stayed', async () => {
@@ -1224,7 +1275,7 @@ describe('SeatManager remove buttons', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       /repository access was left as it is/i
     )
-    expect(screen.getByText('1 / 5 developers')).toBeInTheDocument()
+    expect(usageCount('Developers')).toBe('1 / 5')
   })
 })
 
@@ -1239,7 +1290,7 @@ describe('AccountList', () => {
     const button = screen.getByRole('button', { name: 'Remove account 222' })
     expect(button.className).toMatch(/min-h-11/)
     expect(screen.getByText('Over your limit')).toBeInTheDocument()
-    expect(screen.getByText('1 / 1 NetSuite accounts')).toBeInTheDocument()
+    expect(usageCount('NetSuite accounts')).toBe('1 / 1')
   })
 
   it('removes an account through the form and updates the list', async () => {
@@ -1290,5 +1341,46 @@ describe('AccountList', () => {
       /Creem did not confirm/i
     )
     expect(screen.getByText(/Shows up after your first/)).toBeInTheDocument()
+  })
+})
+
+describe('usage card icons', () => {
+  const seats = { used: ['owner', 'octocat'], limit: 5 }
+
+  it('puts a decorative icon beside each label without changing its name', () => {
+    render(
+      <SeatManager token="t" repo={REPO} initialSeats={seats}>
+        <AccountList token="t" accounts={[{ accountId: '222' }]} limit={3} />
+      </SeatManager>
+    )
+    for (const name of ['Developers', 'NetSuite accounts']) {
+      // The group is still found by its plain name, so the icon adds nothing
+      // to what a screen reader announces.
+      const heading = usageOf(name).querySelector('h2')
+      expect(heading).toHaveTextContent(new RegExp(`^${name}$`))
+      const icon = heading.querySelector('svg')
+      expect(icon).not.toBeNull()
+      expect(icon).toHaveAttribute('aria-hidden', 'true')
+    }
+  })
+
+  it('marks an over-limit account with a warning icon as well as the words', () => {
+    render(
+      <AccountList
+        token="t"
+        accounts={[
+          { accountId: '7654321' },
+          { accountId: '222', status: 'over_limit' },
+        ]}
+        limit={1}
+      />
+    )
+    const warning = screen.getByText('Over your limit')
+    const icon = warning.querySelector('svg')
+    expect(icon).not.toBeNull()
+    expect(icon).toHaveAttribute('aria-hidden', 'true')
+    // Only the over-limit row carries it.
+    const ok = screen.getByText('7654321').closest('li')
+    expect(ok.querySelector('svg')).toBeNull()
   })
 })

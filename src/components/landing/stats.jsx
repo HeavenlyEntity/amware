@@ -18,7 +18,10 @@ import { SectionEyebrow } from './section-eyebrow'
    About record. The Honeywell figure is his before-and-after count: on a
    36-laptop day the old process finished 12 and his tool's finished 26,
    which is 26 / 12 = 2.2x (2026-10-11). "People led" is the 20+ across
-   four departments he leads as EdenKode's CTO, from his resume. The old
+   four departments he leads as EdenKode's CTO, from his resume. "Application
+   teams" is the 30+ teams that used the patch-scheduling platform he
+   co-built at Charles Schwab, also from his resume; it replaced "2
+   Companies Founded" so the row leads with scope, not founder titles. The old
    "40+ projects" and "12+ engineers mentored" were placeholders and are
    gone; do not add a figure here without a source. */
 
@@ -31,9 +34,9 @@ const stats = [
     label: 'Years Shipping',
   },
   {
-    value: 2,
-    suffix: '',
-    label: 'Companies Founded',
+    value: 30,
+    suffix: '+',
+    label: 'Application Teams Served at Schwab',
   },
   {
     value: 2.2,

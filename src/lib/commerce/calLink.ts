@@ -12,6 +12,19 @@
  */
 export type CalLink = { link: string; namespace: string }
 
+/* How long each free intro call is, as its Cal.com event is set up (checked
+   2026-12-05): the consulting intro call is 30 minutes, the Build & support
+   one is 15. Copy that names a length reads it from here, keyed on the
+   event the button actually books, so a card can never promise a different
+   call from the one its button opens. Change the event in Cal.com, then
+   change it here. */
+export const INTRO_CALL_MINUTES = 30
+const MINUTES_BY_EVENT: Record<string, number> = { 'build-intro-call': 15 }
+
+export function introCallMinutes(booking?: CalLink | null): number {
+  return (booking && MINUTES_BY_EVENT[booking.namespace]) || INTRO_CALL_MINUTES
+}
+
 export function calLinkFromUrl(url?: string | null): CalLink | null {
   if (!url) return null
   let parsed: URL

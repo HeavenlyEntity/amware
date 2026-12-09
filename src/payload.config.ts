@@ -19,6 +19,7 @@ import { ContactSubmissions } from './collections/ContactSubmissions'
 import { Purchases } from './collections/Purchases'
 import { Licenses } from './collections/Licenses'
 import { Leads } from './collections/Leads'
+import { ResumeDownloads } from './collections/ResumeDownloads'
 import { PricingPage } from './globals/PricingPage'
 import { creemPriceEndpoint } from './lib/commerce/creemPriceEndpoint'
 
@@ -61,6 +62,7 @@ export default buildConfig({
     Purchases,
     Licenses,
     Leads,
+    ResumeDownloads,
   ],
   globals: [PricingPage],
   editor: lexicalEditor(),

@@ -1,5 +1,5 @@
-/* Where a lead is in the funnel (decided 2026-11-13): a free 15-minute intro
-   call, a free 45-minute strategy call, then a proposal link sent only when
+/* Where a lead is in the funnel (decided 2026-11-13): a free intro call
+   (30 minutes, or 15 on the Build & support side), a free 45-minute strategy call, then a proposal link sent only when
    they ask for the price. The first five stages move automatically from
    Cal.com and the contact form; the last four are set by hand in the admin
    and are never overwritten. */

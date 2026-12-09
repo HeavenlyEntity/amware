@@ -18,6 +18,7 @@ vi.mock('@/components/commerce/EmailCapture', () => ({
   ),
 }))
 
+import { editionStates } from '../../../lib/commerce/kitEditions'
 import { NetsuiteEdition } from '../netsuite-edition'
 
 const nextPro = {
@@ -83,9 +84,10 @@ describe('with nothing on sale', () => {
   it('asserts none through every quiz answer', () => {
     const { container } = mount()
     answer(WHERE, 'Hosted separately')
-    answer('Where should sessions live?', 'Postgres is fine')
+    answer('Do you need licensing, roles and a data layer built in?', 'Not yet')
     expect(container).toHaveTextContent('Next / Lite')
     expect(container).not.toHaveTextContent('Lite is free')
+    expect(container).not.toHaveTextContent('it is free')
     answer(WHERE, 'Inside NetSuite')
     expect(container).not.toHaveTextContent('free to evaluate')
     answer('How many developers need the code?', 'Up to five')
@@ -243,10 +245,10 @@ describe('the sections', () => {
   it('swaps the editions and the compare table with the family', () => {
     mount()
     expect(screen.getByText('Next.js editions.')).toBeInTheDocument()
-    expect(screen.getByText('Session reads')).toBeInTheDocument()
+    expect(screen.getByText('Sessions')).toBeInTheDocument()
     family('Inside')
     expect(screen.getByText('React editions.')).toBeInTheDocument()
-    expect(screen.queryByText('Session reads')).not.toBeInTheDocument()
+    expect(screen.queryByText('Sessions')).not.toBeInTheDocument()
     expect(screen.getByText('Hosting')).toBeInTheDocument()
   })
 
@@ -307,6 +309,29 @@ const nextTeam = {
 }
 const cardOf = (name) =>
   screen.getAllByRole('article').find((card) => card.textContent.includes(name))
+
+describe('the update term', () => {
+  it('shows the update term under a paid edition', () => {
+    mount(
+      editionStates([
+        {
+          slug: 'warekit-next-netsuite-pro',
+          stack: 'next-netsuite',
+          tier: 'pro',
+          type: 'boilerplate',
+          price: 499,
+          renewalPrice: 199,
+          seats: 1,
+          status: 'published',
+          creemProductId: 'prod_1',
+        },
+      ])
+    )
+    expect(
+      screen.getByText('Updates: 12 months, then $199.00 a year')
+    ).toBeInTheDocument()
+  })
+})
 
 describe('developers and accounts', () => {
   it('prices each card with developers and accounts', () => {
