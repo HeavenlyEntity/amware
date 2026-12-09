@@ -7,8 +7,19 @@ import {
   GOVERNING_STATE,
   Section,
   Todo,
+  VENUE,
 } from '@/components/legal/primitives'
-import { UPGRADE_HREF } from '@/content/site/warekit'
+import {
+  RENEWAL_PRICE,
+  RENEW_OPENS_DAYS,
+  UPDATE_MONTHS,
+  UPGRADE_PRICE,
+} from '@/content/legal/warekit-terms'
+import {
+  UPDATES_NO_END,
+  UPGRADE_HREF,
+  updatesTerm,
+} from '@/content/site/warekit'
 import {
   TIER_ACCOUNTS,
   TIER_SEATS,
@@ -26,15 +37,35 @@ import {
    limits are kitEditions.js's, the same numbers the storefront shows. The
    account rules, the report and the over-limit behavior are the
    2026-10-31 licensing design's and lib/commerce/licenseReport.js's. The
-   permissions are the ones that design and each kit's placeholder LICENSE
-   file wrote down for the lawyer, so they render with a TODO until the
-   lawyer's text replaces them. */
+   permissions are the ones that design and each kit's LICENSE draft wrote
+   down for the lawyer, so they render with a TODO until the lawyer's text
+   replaces them.
+
+   The 12 months of updates, the yearly renewal and the end of repository
+   access are the owner's decisions of 2026-11-23, as built in
+   lib/commerce/licenseTerm.js and described in docs/warekit-renewals.md.
+   The numbers come from content/legal/warekit-terms.js, which the terms and
+   the refund policy read too. Each kit repository's LICENSE file says the
+   same in plain text: change one, change the other.
+
+   Three points are still open in that LICENSE and are not settled here.
+   Each is written so that either answer fits, and carries a TODO: whether
+   sandbox and Release Preview accounts count, what support an edition
+   includes, and what happens to deployed products (and how long a buyer has
+   to put a breach right) when a license ends. */
 
 const YES = 'Yes'
 const NO = 'No'
 
 const ROWS = [
   ['Price', 'Free', 'One-time', 'One-time', 'Quoted'],
+  [
+    'Updates',
+    UPDATES_NO_END,
+    updatesTerm(RENEWAL_PRICE.pro),
+    updatesTerm(RENEWAL_PRICE.team),
+    'Set per deal',
+  ],
   [
     'Developers',
     developersLabel(TIER_SEATS.lite),
@@ -114,8 +145,8 @@ export function KitLicense({ set }) {
       <p>
         <Todo>
           this license is a draft for a lawyer’s review. Each kit repository’s
-          LICENSE file is still a placeholder and must carry the final text
-          before a paid kit is sold.
+          LICENSE file carries the same draft in plain text, and both must carry
+          the final text before a paid kit is sold.
         </Todo>
       </p>
       <p>
@@ -125,8 +156,8 @@ export function KitLicense({ set }) {
           WareKit terms of service
         </DocLink>
         . By accepting a kit’s repository invitation, or by claiming a free Lite
-        edition, you accept it. If you buy for a company, the company holds the
-        license.
+        edition, you accept it. If you buy or claim a kit for a company, the
+        company holds the license.
       </p>
 
       <Section id="summary" title="What each edition allows">
@@ -140,8 +171,7 @@ export function KitLicense({ set }) {
           <Todo>
             confirm the permissions this table assumes: any number of products,
             client work within the account allowance, and Lite carrying the same
-            permissions as the paid editions. Confirm Team’s NetSuite account
-            allowance too; the figure here is the storefront’s fallback.
+            permissions as the paid editions.
           </Todo>
         </p>
       </Section>
@@ -159,7 +189,8 @@ export function KitLicense({ set }) {
           </li>
           <li>
             <strong>Developer</strong> means a person with access to a kit’s
-            source code.
+            source code. A contractor or agency working on your product is a
+            developer.
           </li>
           <li>
             <strong>NetSuite account</strong> means one Oracle NetSuite account,
@@ -180,12 +211,68 @@ export function KitLicense({ set }) {
           edition’s developer and NetSuite account allowances.
         </p>
         <p>
-          A paid edition is charged once. The license covers the version of the
-          kit you were given and any update you are given access to.{' '}
+          A paid edition is charged once, at purchase. A renewal is optional and
+          is charged only when you choose to buy one. The license covers the
+          version of the kit you were given and any update you are given access
+          to.
+        </p>
+      </Section>
+
+      <Section id="updates" title="Updates, renewal and repository access">
+        <p>
+          <strong>{UPDATE_MONTHS} months of updates.</strong> A paid Pro or Team
+          edition includes the updates released to the kit during the{' '}
+          {UPDATE_MONTHS} months after the date of purchase. While your updates
+          are current, the developers on your license have access to the kit’s
+          private repository. Your license page shows the date your updates run
+          to.
+        </p>
+        <p>
+          <strong>When the {UPDATE_MONTHS} months end.</strong> If the license
+          has not been renewed, updates and repository access end on that date,
+          for you and for every developer on the license. There is no grace
+          period.
+        </p>
+        <p>
+          <strong>Renewing.</strong> A renewal buys another {UPDATE_MONTHS}{' '}
+          months and costs {RENEWAL_PRICE.pro} for Pro and {RENEWAL_PRICE.team}{' '}
+          for Team. You renew by hand from your license page, from{' '}
+          {RENEW_OPENS_DAYS} days before your end date and at any time after it.
+          Nothing renews by itself and nothing is charged automatically. The
+          price is shown on your license page before you pay.{' '}
           <Todo>
-            confirm the license does not expire, and how long updates are
-            included.
+            say whether the renewal price can change for a license already sold,
+            and with how much notice.
           </Todo>
+        </p>
+        <p>
+          <strong>Early and late.</strong> If you renew on or before your end
+          date, the {UPDATE_MONTHS} months are added to that date, so you lose
+          nothing by renewing early. If you renew after it, the {UPDATE_MONTHS}{' '}
+          months run from the day you pay, and the developers on your license
+          are invited to the repository again.
+        </p>
+        <p>
+          <strong>While updates have ended.</strong> You cannot add a developer
+          to the license or move from Pro to Team until you renew. You can still
+          remove a developer.
+        </p>
+        <p>
+          <strong>What does not end when updates end.</strong> A kit never
+          checks a license, so the code you have and the products you built with
+          it keep working, and your license key is still accepted when a deploy
+          reports an account. The license to use the versions of the kit you
+          were given does not expire when updates end.{' '}
+          <Todo>
+            confirm with your lawyer that the license to use the code already
+            delivered does not expire when updates end. The kit’s LICENSE draft
+            says the same.
+          </Todo>
+        </p>
+        <p>
+          <strong>Lite and Enterprise.</strong> The free Lite edition has no end
+          date. An Enterprise license’s update period and renewal are set per
+          deal.
         </p>
       </Section>
 
@@ -207,13 +294,18 @@ export function KitLicense({ set }) {
       <Section id="accounts" title="Counting NetSuite accounts">
         <p>
           A paid license covers a set number of NetSuite accounts that products
-          built with the kit are deployed to. An account is an account: it can
-          be yours or a client’s. A sandbox or Release Preview account shares
-          its production account’s number and is not counted again. Lite does
-          not count accounts.{' '}
+          built with the kit are deployed to. Pro covers{' '}
+          {accountsLabel(TIER_ACCOUNTS.pro)} and Team covers{' '}
+          {accountsLabel(TIER_ACCOUNTS.team)}. An account is an account: it can
+          be yours or a client’s, and a client’s account counts against your
+          allowance like any other. Lite does not count accounts.
+        </p>
+        <p>
           <Todo>
-            confirm sandbox and Release Preview accounts not counting against
-            the final license text.
+            say whether a sandbox or Release Preview account counts against the
+            allowance, or shares its production account’s place. The kit’s
+            LICENSE draft and the storefront say it does not count; this page
+            says neither until that is settled.
           </Todo>
         </p>
       </Section>
@@ -242,6 +334,7 @@ export function KitLicense({ set }) {
             changed or not, except as the part of a product that the product
             needs to run.
           </li>
+          <li>Put the kit’s source, changed or not, in a public repository.</li>
           <li>
             Hand a client the kit’s repository or source as a starter of their
             own. A client who wants the source needs their own license.
@@ -286,9 +379,10 @@ export function KitLicense({ set }) {
         </p>
         <p>
           An account past your allowance is not covered by your license. To
-          cover it, move from Pro to Team and{' '}
-          <Link href={UPGRADE_HREF}>pay only the difference</Link>, or email{' '}
-          <EmailLink /> about Enterprise.
+          cover it, <Link href={UPGRADE_HREF}>move from Pro to Team</Link> for{' '}
+          {UPGRADE_PRICE}, the difference between the two editions, or email{' '}
+          <EmailLink /> about Enterprise. Moving to Team does not change the
+          date your updates run to.
         </p>
       </Section>
 
@@ -301,11 +395,14 @@ export function KitLicense({ set }) {
         </p>
       </Section>
 
-      <Section id="updates" title="Updates and support">
+      <Section id="support" title="Support">
         <p>
           <Todo>
-            state what updates and support each edition includes, for how long,
-            and the response time promised.
+            state what support each edition includes, the response time
+            promised, and whether support ends when repository access ends. The
+            kit’s LICENSE draft says support comes through issues on the kit’s
+            repository; this page says nothing about support until that is
+            settled.
           </Todo>
         </p>
       </Section>
@@ -320,16 +417,25 @@ export function KitLicense({ set }) {
 
       <Section id="ending" title="When the license ends">
         <p>
+          What happens when your updates end is covered in{' '}
+          <a href="#updates">Updates, renewal and repository access</a> above.
+        </p>
+        <p>
           The license ends when a refund leaves no paid purchase on it, as the{' '}
           <DocLink set={set} doc="refund">
             refund policy
           </DocLink>{' '}
           describes, or if you break this license and do not put it right after
-          we tell you. When it ends we may remove the repository access it
-          created.{' '}
+          we tell you. A refund that ends the license ends the repository access
+          it created. If the license ends because it was broken, we may remove
+          that access.
+        </p>
+        <p>
           <Todo>
             decide what happens to products already deployed when a license
-            ends, and how long a buyer has to put a breach right.
+            ends, and how long a buyer has to put a breach right. Until that is
+            settled this page gives no period and says nothing about deployed
+            products.
           </Todo>
         </p>
       </Section>
@@ -343,7 +449,8 @@ export function KitLicense({ set }) {
           </DocLink>{' '}
           apply to it, and the refund policy covers a kit that does not work as
           described. This license is governed by the laws of the State of{' '}
-          {GOVERNING_STATE}, as the terms set out.
+          {GOVERNING_STATE}, and any dispute about it is heard in the state or
+          federal courts located in {VENUE}, as the terms set out.
         </p>
       </Section>
 

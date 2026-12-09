@@ -10,6 +10,17 @@ import {
   Todo,
   VENUE,
 } from '@/components/legal/primitives'
+import {
+  RENEWAL_PRICE,
+  UPDATE_MONTHS,
+  UPGRADE_PRICE,
+} from '@/content/legal/warekit-terms'
+import {
+  TIER_ACCOUNTS,
+  TIER_SEATS,
+  accountsLabel,
+  developersLabel,
+} from '@/lib/commerce/kitEditions'
 
 /* Adapted from General Legal's Website Terms of Use (docs/legal/templates/
    terms-of-use). The site has no user accounts, so the template's account
@@ -18,22 +29,35 @@ import {
 
    Disputes differ by line (set.disputes in content/legal/sets.js). Kits and
    guides are settled in court, so the template's arbitration section is
-   left out for them. Services keep its Option A (JAMS) arbitration. */
+   left out for them. Services keep its Option A (JAMS) arbitration.
+
+   The WareKit section states the kit's limits, its 12 months of updates,
+   renewal and the end of repository access in short. The numbers come from
+   content/legal/warekit-terms.js and lib/commerce/kitEditions.js, the same
+   ones the license page and the refund policy use, and the license page
+   says it in full. */
 
 function WareKitPurchaseTerms({ set }) {
   return (
     <Section id="purchases" title="WareKit kits, licenses and delivery">
       <p>
         <strong>Editions.</strong> WareKit kits are sold in editions. Lite
-        editions are free. Pro and Team editions are paid. Team editions license
-        the code for five developers, not NetSuite users. An edition shown as
-        planned or not on sale has no checkout and cannot be bought.
+        editions are free. Pro and Team editions are paid. Pro licenses the code
+        for {developersLabel(TIER_SEATS.pro)} and{' '}
+        {accountsLabel(TIER_ACCOUNTS.pro)}. Team licenses it for{' '}
+        {developersLabel(TIER_SEATS.team)} and{' '}
+        {accountsLabel(TIER_ACCOUNTS.team)}. A developer is a person with access
+        to the code, not a NetSuite user. A client’s NetSuite account counts
+        against the allowance like your own. An edition shown as planned or not
+        on sale has no checkout and cannot be bought.
       </p>
       <p>
-        <strong>Prices and payment.</strong> Prices are in USD and charged once.
-        Payments are processed by Creem, and Creem’s own terms and privacy
-        policy apply to the payment. Some earlier purchases were processed by
-        Whop, whose terms applied to those payments.{' '}
+        <strong>Prices and payment.</strong> Prices are in USD. A paid edition
+        is charged once, at purchase. A renewal is optional and is charged only
+        when you choose to buy one; nothing is charged automatically. Payments
+        are processed by Creem, and Creem’s own terms and privacy policy apply
+        to the payment. Some earlier purchases were processed by Whop, whose
+        terms applied to those payments.{' '}
         <Todo>
           confirm how Creem is described here (merchant of record, or payment
           processor only) and match the pricing page footnote.
@@ -45,6 +69,24 @@ function WareKitPurchaseTerms({ set }) {
         and the invitation is sent to that account. On a Team edition you can
         add developers after purchase, up to the edition’s limit, and each one
         receives their own invitation.
+      </p>
+      <p>
+        <strong>Updates and renewal.</strong> A paid edition includes{' '}
+        {UPDATE_MONTHS} months of updates from the date of purchase, and access
+        to the kit’s private repository for the developers on the license during
+        that time. After that, updates and repository access end unless the
+        license is renewed. They end on the end date shown on your license page,
+        with no grace period. A renewal is bought by hand from your license
+        page, for another {UPDATE_MONTHS} months: {RENEWAL_PRICE.pro} for Pro
+        and {RENEWAL_PRICE.team} for Team. A renewal bought on or before the end
+        date adds {UPDATE_MONTHS} months to that date; one bought after it runs{' '}
+        {UPDATE_MONTHS} months from the day you pay. A kit never checks a
+        license, so the code you already have keeps working when updates end.
+        The{' '}
+        <DocLink set={set} doc="license">
+          WareKit license
+        </DocLink>{' '}
+        sets this out in full.
       </p>
       <p>
         <strong>License.</strong> What you may do with a kit’s code is set out
@@ -64,21 +106,22 @@ function WareKitPurchaseTerms({ set }) {
       </p>
       <p>
         <strong>Upgrades.</strong> If you hold Pro, you can move to Team later
-        and pay only the difference.
+        for {UPGRADE_PRICE}, the difference between the two editions. An upgrade
+        does not change the date your updates run to.
       </p>
       <p>
         <strong>Refunds.</strong> Refunds are covered by the{' '}
         <DocLink set={set} doc="refund">
           WareKit refund policy
         </DocLink>
-        . After a refund we may remove the repository access the refunded
-        license created.
+        . A refund that leaves no paid purchase on a license ends the license
+        and the repository access it created, as that policy describes.
       </p>
       <p>
         <strong>Support.</strong>{' '}
         <Todo>
-          state what support, updates and maintenance a paid kit includes, and
-          for how long.
+          state what support a paid kit includes, and for how long. Updates are
+          covered above.
         </Todo>
       </p>
     </Section>

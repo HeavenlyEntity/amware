@@ -7,6 +7,7 @@ import {
   Todo,
 } from '@/components/legal/primitives'
 import { legalHref } from '@/content/legal/sets'
+import { UPDATE_MONTHS, UPGRADE_PRICE } from '@/content/legal/warekit-terms'
 
 /* The legal-templates library has no refund template, so these are drafted
    from the refund promises the site already makes and the owner's decisions
@@ -18,7 +19,14 @@ import { legalHref } from '@/content/legal/sets'
 
    The kit and guide policies follow the shape of MUI's store refund policy:
    say plainly that a digital good cannot be returned, then list what is
-   refunded and what is not. The words and the rules are ours. */
+   refunded and what is not. The words and the rules are ours.
+
+   The kit policy also says what a refund does to a license since the
+   renewals work (docs/warekit-renewals.md): a refund that leaves nothing
+   paid ends the license and its repository access, a refunded renewal takes
+   its 12 months back, and an upgrade never moves the end date. Whether a
+   renewal can be refunded at all is not decided, so that is a TODO and the
+   page promises nothing either way. */
 
 function WareKitRefunds() {
   return (
@@ -68,6 +76,17 @@ function WareKitRefunds() {
         </p>
       </Section>
 
+      <Section id="renewals" title="Renewals">
+        <p>
+          The rules above are for buying a kit. A renewal is a separate, later
+          payment for another {UPDATE_MONTHS} months of updates.{' '}
+          <Todo>
+            say whether a renewal can be refunded, and on what terms. The
+            storefront’s refund note carries the same open question.
+          </Todo>
+        </p>
+      </Section>
+
       <Section id="request" title="How to ask for a refund">
         <p>
           Email <EmailLink /> from the address you used at checkout, with your
@@ -83,25 +102,38 @@ function WareKitRefunds() {
             A refund that leaves no paid purchase on your{' '}
             <Link href={legalHref('warekit', 'license')}>license</Link> ends it,
             and its key stops being valid. Delete any copy of the kit’s code you
-            took.
+            took.{' '}
+            <Todo>
+              say whether this reaches products already deployed. The license
+              leaves that open.
+            </Todo>
           </li>
           <li>
-            We may remove the repository access the refunded license created,
+            The repository access the refunded license created ends with it,
             including access for developers you added, unless another paid
-            license still covers them.
+            license whose updates are current still covers them.
           </li>
           <li>
             Otherwise the license moves back down to what is still paid for. A
             license that began as a free Lite claim returns to Lite.
           </li>
           <li>A partial refund leaves your edition as it is.</li>
+          <li>
+            If a renewal is ever refunded, the {UPDATE_MONTHS} months it added
+            are taken back and nothing else changes. If that puts the date your
+            updates run to in the past, updates and repository access end, as
+            the <Link href={legalHref('warekit', 'license')}>license</Link>{' '}
+            describes.
+          </li>
         </ul>
       </Section>
 
       <Section id="upgrades" title="Upgrades">
         <p>
-          An upgrade from Pro to Team charges only the difference. If you are
-          refunded for an upgrade, your license returns to Pro.{' '}
+          An upgrade from Pro to Team costs {UPGRADE_PRICE}, the difference
+          between the two editions, and does not change the date your updates
+          run to. If you are refunded for an upgrade, your license returns to
+          Pro and that date stays as it was.{' '}
           <Todo>
             confirm the upgrade refund rule, including when the Pro invite was
             accepted but the Team seats were not used.
