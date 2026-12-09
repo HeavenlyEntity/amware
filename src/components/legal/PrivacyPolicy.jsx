@@ -28,9 +28,9 @@ const LINE_DATA = {
       </li>
       <li>
         <strong>License data</strong>, such as your license key, edition, the
-        developers it covers, and the NetSuite account identifiers a deployed
-        kit reports to our license service, with the times each account was
-        first and last seen.
+        date its updates run to, the developers it covers, and the NetSuite
+        account identifiers a deployed kit reports to our license service, with
+        the times each account was first and last seen.
       </li>
     </>
   ),
@@ -369,8 +369,8 @@ export function PrivacyPolicy({ set }) {
         <p>
           <strong>Opt out of communications.</strong> You may opt out of
           marketing emails, such as waitlist announcements, by contacting us.
-          You may continue to receive service emails, such as order and access
-          messages.
+          You may continue to receive service emails, such as order, access and
+          renewal messages.
         </p>
         <p>
           <strong>Blocking images and scripts.</strong> Most browsers let you
