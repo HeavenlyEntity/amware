@@ -1,41 +1,71 @@
+import Link from 'next/link'
+
 import {
   DocLink,
   EmailLink,
   Section,
   Todo,
 } from '@/components/legal/primitives'
+import { legalHref } from '@/content/legal/sets'
 
 /* The legal-templates library has no refund template, so these are drafted
-   from the refund promises the site already makes, word for word where it
-   makes one: REFUND_NOTE in content/site/warekit.js for kits, and the line
-   under every deposit in components/commerce/DepositRiskReversal.jsx and
-   the deposit FAQ in components/landing/pricing.jsx for services. Digital
-   products make no promise yet, so their window is open. */
+   from the refund promises the site already makes and the owner's decisions
+   of 2026-11-15: REFUND_NOTE in content/site/warekit.js for kits before the
+   invite is accepted, a kit that does not work as described after it, and
+   guides final once delivered. Services keep the line under every deposit
+   in components/commerce/DepositRiskReversal.jsx and the deposit FAQ in
+   components/landing/pricing.jsx.
+
+   The kit and guide policies follow the shape of MUI's store refund policy:
+   say plainly that a digital good cannot be returned, then list what is
+   refunded and what is not. The words and the rules are ours. */
 
 function WareKitRefunds() {
   return (
     <>
-      <Section id="window" title="The refund window">
+      <Section id="before-invite" title="Before you accept the invite">
         <p>
           <strong>
             Full refund within 14 days if you haven’t accepted the GitHub
             invite.
           </strong>{' '}
-          The 14 days run from the date of purchase. Once you have accepted the
-          repository invitation you have received the kit’s code, and this
-          promise no longer applies; nothing here limits a refund the law
-          requires.{' '}
-          <Todo>
-            decide whether any refund is offered after the invite is accepted,
-            and state it here.
-          </Todo>{' '}
-          <Todo>
-            confirm the 14 days run from purchase, and whether a kit that does
-            not work as described can still be refunded after the invite is
-            accepted.
-          </Todo>
+          The 14 days run from the date of purchase. You do not have to give a
+          reason.
         </p>
-        <p>Free Lite editions cost nothing, so there is nothing to refund.</p>
+      </Section>
+
+      <Section id="after-invite" title="After you accept the invite">
+        <p>
+          A kit is source code. Once you, or a developer you added, accept a
+          repository invitation, the code has been delivered and cannot be
+          returned, so the sale is final, with one exception.
+        </p>
+        <p>
+          <strong>The kit does not work as described.</strong> If, within the
+          same 14 days, the kit does not work the way its product page and
+          documentation say it does, email us what is wrong and how to reproduce
+          it. We will try to fix it. If we cannot, we refund you in full.
+        </p>
+      </Section>
+
+      <Section id="not-refunded" title="What is not refunded">
+        <p>Once the invite is accepted, we do not refund a kit because:</p>
+        <ul>
+          <li>you changed your mind;</li>
+          <li>you bought it by mistake;</li>
+          <li>
+            you found you do not have the NetSuite or React experience the kit
+            expects; or
+          </li>
+          <li>
+            you ask for a refund without telling us what does not work as
+            described.
+          </li>
+        </ul>
+        <p>
+          Nor do we refund a kit more than 14 days after purchase. Free Lite
+          editions cost nothing, so there is nothing to refund.
+        </p>
       </Section>
 
       <Section id="request" title="How to ask for a refund">
@@ -50,14 +80,19 @@ function WareKitRefunds() {
       <Section id="after" title="What a refund changes">
         <ul>
           <li>
+            A refund that leaves no paid purchase on your{' '}
+            <Link href={legalHref('warekit', 'license')}>license</Link> ends it,
+            and its key stops being valid. Delete any copy of the kit’s code you
+            took.
+          </li>
+          <li>
             We may remove the repository access the refunded license created,
             including access for developers you added, unless another paid
             license still covers them.
           </li>
           <li>
-            The license moves back down: a license that began as a free Lite
-            claim returns to Lite, and a refunded paid license no longer covers
-            new NetSuite accounts.
+            Otherwise the license moves back down to what is still paid for. A
+            license that began as a free Lite claim returns to Lite.
           </li>
           <li>A partial refund leaves your edition as it is.</li>
         </ul>
@@ -137,15 +172,42 @@ function ServicesRefunds() {
 function ProductRefunds() {
   return (
     <>
-      <Section id="window" title="The refund window">
+      <Section id="final" title="Sales are final once delivered">
         <p>
-          <Todo>
-            no refund promise is published for digital products yet. Set the
-            window (for example, a number of days from purchase) and any
-            conditions, then state it here and beside the buy button.
-          </Todo>
+          A guide is a digital file. Once Creem has delivered it to your email
+          address it cannot be returned, so the sale is final. Free products
+          cost nothing, so there is nothing to refund.
         </p>
-        <p>Free products cost nothing, so there is nothing to refund.</p>
+      </Section>
+
+      <Section id="refunded" title="When we refund">
+        <ul>
+          <li>
+            <strong>The file is broken.</strong> It does not open, it is
+            incomplete, or it is not the product you bought.
+          </li>
+          <li>
+            <strong>The product is not as described.</strong> It is materially
+            different from what its product page said it was.
+          </li>
+          <li>
+            <strong>The law requires it.</strong> Where the law where you live
+            gives you a right to a refund, you have it.
+          </li>
+        </ul>
+        <p>Tell us which of these applies and we refund you in full.</p>
+      </Section>
+
+      <Section id="not-refunded" title="What is not refunded">
+        <p>Once a product is delivered, we do not refund it because:</p>
+        <ul>
+          <li>you changed your mind;</li>
+          <li>you bought it by mistake; or</li>
+          <li>
+            it was not what you hoped for, where its product page described it
+            accurately.
+          </li>
+        </ul>
       </Section>
 
       <Section id="request" title="How to ask for a refund">

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Container } from '@/components/Container'
 import { Prose } from '@/components/Prose'
 import { Todo } from '@/components/legal/primitives'
-import { LEGAL_DOCS, LEGAL_SETS, legalHref } from '@/content/legal/sets'
+import { LEGAL_SETS, legalHref, setDocs } from '@/content/legal/sets'
 
 const TAB =
   'inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors'
@@ -12,8 +12,9 @@ const TAB_IDLE =
 const TAB_ACTIVE = 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
 
 /* One policy page: the set's name, the document's title, tabs across the
-   set's three documents, then the text. The other two sets are linked at the
-   foot, because a buyer of one line may have landed on another's. */
+   set's documents, then the text. The other two sets are linked at the foot,
+   because a buyer of one line may have landed on another's; a set without
+   this document (only WareKit has a license) is linked at its terms. */
 export function LegalLayout({ set, doc, children }) {
   const otherSets = LEGAL_SETS.filter(({ key }) => key !== set.key)
   return (
@@ -33,7 +34,7 @@ export function LegalLayout({ set, doc, children }) {
         </p>
         <nav aria-label={`${set.name} policies`} className="mt-8">
           <ul className="flex flex-wrap gap-2">
-            {LEGAL_DOCS.map((item) => {
+            {setDocs(set).map((item) => {
               const active = item.key === doc.key
               return (
                 <li key={item.key}>
@@ -60,7 +61,10 @@ export function LegalLayout({ set, doc, children }) {
             <span key={other.key}>
               {index > 0 && ' and '}
               <Link
-                href={legalHref(other.key, doc.key)}
+                href={legalHref(
+                  other.key,
+                  other.docs.includes(doc.key) ? doc.key : 'terms'
+                )}
                 className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
               >
                 {other.name.toLowerCase()}
@@ -69,14 +73,16 @@ export function LegalLayout({ set, doc, children }) {
           ))}
           .
         </p>
-        <p className="mt-4 text-xs leading-relaxed text-zinc-500 dark:text-zinc-500">
-          Adapted from templates prepared and made publicly available by General
-          Legal, PC (“General Legal”). They are provided for general reference
-          purposes only and do not constitute legal advice. Use of the templates
-          does not create an attorney-client relationship with General Legal,
-          and General Legal has not reviewed, and takes no position on, the
-          modifications made here.
-        </p>
+        {doc.fromTemplate && (
+          <p className="mt-4 text-xs leading-relaxed text-zinc-500 dark:text-zinc-500">
+            Adapted from templates prepared and made publicly available by
+            General Legal, PC (“General Legal”). They are provided for general
+            reference purposes only and do not constitute legal advice. Use of
+            the templates does not create an attorney-client relationship with
+            General Legal, and General Legal has not reviewed, and takes no
+            position on, the modifications made here.
+          </p>
+        )}
       </footer>
     </Container>
   )

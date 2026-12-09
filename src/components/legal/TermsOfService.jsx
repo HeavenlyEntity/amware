@@ -4,15 +4,21 @@ import {
   COMPANY,
   DocLink,
   EmailLink,
+  GOVERNING_STATE,
   SITE_HOST,
   Section,
   Todo,
+  VENUE,
 } from '@/components/legal/primitives'
 
-/* Adapted from General Legal's Website Terms of Use (legal-templates/
-   templates/terms-of-use), Option A (JAMS) arbitration. The site has no
-   user accounts, so the template's account section became private links.
-   Each line adds its own purchase section; everything else is shared. */
+/* Adapted from General Legal's Website Terms of Use (docs/legal/templates/
+   terms-of-use). The site has no user accounts, so the template's account
+   section became private links. Each line adds its own purchase section;
+   everything else is shared.
+
+   Disputes differ by line (set.disputes in content/legal/sets.js). Kits and
+   guides are settled in court, so the template's arbitration section is
+   left out for them. Services keep its Option A (JAMS) arbitration. */
 
 function WareKitPurchaseTerms({ set }) {
   return (
@@ -41,13 +47,13 @@ function WareKitPurchaseTerms({ set }) {
         receives their own invitation.
       </p>
       <p>
-        <strong>License.</strong> Your use of a kit’s code is governed by the
-        license that ships with it, in addition to these Terms. If the two
-        conflict, the kit license controls for the code.{' '}
-        <Todo>
-          link the WareKit license text here and confirm what it allows
-          (commercial use, number of projects, redistribution).
-        </Todo>
+        <strong>License.</strong> What you may do with a kit’s code is set out
+        in the{' '}
+        <DocLink set={set} doc="license">
+          WareKit license
+        </DocLink>
+        , which is part of these Terms. If the two conflict, the license
+        controls for the code.
       </p>
       <p>
         <strong>License reporting.</strong> A deployed kit reports the NetSuite
@@ -164,11 +170,140 @@ function ProductsPurchaseTerms({ set }) {
         anything you intend to sign or rely on.
       </p>
       <p>
-        <strong>Refunds.</strong> Refunds are covered by the{' '}
+        <strong>Refunds.</strong> Sales are final once a product has been
+        delivered, except as the{' '}
         <DocLink set={set} doc="refund">
           digital products refund policy
-        </DocLink>
-        .
+        </DocLink>{' '}
+        describes.
+      </p>
+    </Section>
+  )
+}
+
+/* Kits and guides: no arbitration. A dispute is talked through first, then
+   heard in the courts the Governing law paragraph names. */
+function CourtDisputes() {
+  return (
+    <Section id="dispute-resolution" title="Disputes">
+      <p>
+        <strong>Talk to us first.</strong> If you have a dispute with us, email{' '}
+        <EmailLink /> and tell us what went wrong. Most problems are settled
+        this way, and we will try in good faith to settle yours.
+      </p>
+      <p>
+        <strong>Courts.</strong> A dispute we cannot settle together is decided
+        under the laws of the State of {GOVERNING_STATE}, in the state and
+        federal courts located in {VENUE}, as the Governing law paragraph above
+        sets out. These Terms do not require arbitration.
+      </p>
+    </Section>
+  )
+}
+
+/* Services: the template's Option A (JAMS), unchanged until that line's
+   dispute terms are decided. */
+function ArbitrationTerms({ set }) {
+  return (
+    <Section id="dispute-resolution" title="Dispute resolution">
+      <p>
+        <Todo>
+          confirm JAMS arbitration (the template’s Option A, used here) over
+          DecisionLayer AI-assisted arbitration (Option B), and that arbitration
+          suits {set.name.toLowerCase()} buyers at all.
+        </Todo>
+      </p>
+      <p>
+        <strong>
+          Please read this section carefully. It affects your legal rights,
+          including your right to sue in court and your right to a jury trial.
+        </strong>
+      </p>
+      <p>
+        <strong>Applicability.</strong> Except as described below, you and
+        Company agree to resolve all disputes arising out of or relating to the
+        Site, anything sold through it, or these Terms through binding
+        individual arbitration, not in court. Exceptions include: (i) claims
+        that qualify for small claims court, brought on an individual basis; and
+        (ii) requests for equitable relief related to intellectual property
+        (such as trademarks, trade secrets, or copyrights). This arbitration
+        agreement applies to all claims, including those that arose before you
+        agreed to these Terms.
+      </p>
+      <p>
+        <strong>Try to resolve first.</strong> Before starting arbitration, the
+        parties agree to try to resolve the dispute informally. The party
+        raising the dispute must send written notice (an “Informal Notice”) to
+        the other party. Within 45 days of receiving that Informal Notice, the
+        parties will meet by phone or video in good faith to try to work things
+        out. Company’s notice address: <EmailLink /> or{' '}
+        <Todo>business mailing address</Todo>. If the informal dispute
+        resolution process doesn’t resolve the dispute within 60 days, either
+        party may start arbitration.
+      </p>
+      <p>
+        <strong>Arbitration rules.</strong> Arbitrations will be administered by
+        JAMS (www.jamsadr.com). Claims under $250,000 (excluding fees and
+        interest) will use JAMS’ Streamlined Arbitration Rules; larger claims
+        will use JAMS’ Comprehensive Arbitration Rules. Unless the parties agree
+        otherwise, arbitration will be conducted in the county where you live.
+        All arbitration materials and documents are confidential.
+      </p>
+      <p>
+        The arbitration request must include: (i) your contact information; (ii)
+        a description of the claims and supporting facts; (iii) the relief
+        you’re seeking and a good-faith damages estimate; (iv) confirmation that
+        you completed the informal resolution process; and (v) proof of any
+        required filing fee payment.
+      </p>
+      <p>
+        <strong>Authority of arbitrator.</strong> The arbitrator has authority
+        to resolve all arbitrable disputes, including questions about the scope
+        and enforceability of this arbitration agreement, except that courts
+        (not arbitrators) will decide: (i) challenges to the class action waiver
+        below; (ii) disputes about arbitration fees; (iii) whether a condition
+        precedent to arbitration has been satisfied; and (iv) which version of
+        this agreement applies. The arbitrator may award the same relief as a
+        court, but on an individual basis only. The arbitrator’s award is final
+        and binding, and judgment may be entered in any court with jurisdiction.
+      </p>
+      <p>
+        <strong>Waiver of jury trial.</strong> BY AGREEING TO ARBITRATION, YOU
+        AND COMPANY WAIVE THE RIGHT TO A TRIAL BY JUDGE OR JURY FOR ALL COVERED
+        CLAIMS.
+      </p>
+      <p>
+        <strong>Waiver of class actions.</strong> ALL DISPUTES MUST BE BROUGHT
+        ON AN INDIVIDUAL BASIS. NEITHER YOU NOR COMPANY MAY BRING CLAIMS AS A
+        PLAINTIFF OR CLASS MEMBER IN ANY CLASS, REPRESENTATIVE, OR COLLECTIVE
+        PROCEEDING. The arbitrator may only award relief on an individual basis.
+        If a court finds this class action waiver unenforceable as to a specific
+        claim, that claim may be litigated in state or federal court in{' '}
+        {GOVERNING_STATE}; all other claims remain subject to arbitration.
+      </p>
+      <p>
+        <strong>Attorneys’ fees.</strong> Each party bears its own attorneys’
+        fees unless the arbitrator finds a claim was frivolous or brought for an
+        improper purpose.
+      </p>
+      <p>
+        <strong>Batch arbitration.</strong> If 100 or more substantially similar
+        arbitration demands are filed against Company within a 30-day period by
+        the same law firm or coordinated group, JAMS will batch them into groups
+        of 100 and appoint one arbitrator per batch, with one set of fees per
+        batch.
+      </p>
+      <p>
+        <strong>Opt-out.</strong> You may opt out of this arbitration agreement
+        within 30 days of first accepting these Terms by sending written notice
+        to <EmailLink /> or <Todo>business mailing address</Todo>. Your notice
+        must include your name, address, and a clear statement that you wish to
+        opt out. Opting out does not affect any other part of these Terms.
+      </p>
+      <p>
+        <strong>Severability.</strong> If any part of this arbitration agreement
+        is found invalid, it will be modified to the minimum extent necessary to
+        make it enforceable; the rest of the agreement remains in effect.
       </p>
     </Section>
   )
@@ -182,6 +317,7 @@ const PURCHASE_TERMS = {
 
 export function TermsOfService({ set }) {
   const PurchaseTerms = PURCHASE_TERMS[set.key]
+  const arbitrates = set.disputes === 'arbitration'
   return (
     <>
       <p>
@@ -202,17 +338,19 @@ export function TermsOfService({ set }) {
         must be at least 18 years old to use the Site. If you do not agree to
         these Terms, please do not use the Site.
       </p>
-      <p>
-        <strong>
-          IMPORTANT: PLEASE READ THE{' '}
-          <a href="#dispute-resolution">DISPUTE RESOLUTION</a> SECTION
-          CAREFULLY.
-        </strong>{' '}
-        It contains an agreement to resolve disputes through binding individual
-        arbitration instead of in court, and includes a waiver of class action
-        rights and jury trial rights. You have 30 days to opt out of the
-        arbitration agreement, as described in that section.
-      </p>
+      {arbitrates && (
+        <p>
+          <strong>
+            IMPORTANT: PLEASE READ THE{' '}
+            <a href="#dispute-resolution">DISPUTE RESOLUTION</a> SECTION
+            CAREFULLY.
+          </strong>{' '}
+          It contains an agreement to resolve disputes through binding
+          individual arbitration instead of in court, and includes a waiver of
+          class action rights and jury trial rights. You have 30 days to opt out
+          of the arbitration agreement, as described in that section.
+        </p>
+      )}
 
       <Section id="private-links" title="Private links">
         <p>
@@ -442,11 +580,12 @@ export function TermsOfService({ set }) {
           <strong>Governing law.</strong> These Terms and any dispute arising
           out of or related to these Terms or the Site will be governed by and
           construed in accordance with the laws of the State of{' '}
-          <Todo>governing-law state</Todo>, without regard to its
-          conflict-of-law principles. For any claim or dispute not subject to
-          the arbitration provisions below, you and Company irrevocably consent
-          to the exclusive jurisdiction and venue of the state and federal
-          courts located in <Todo>county and state for venue</Todo>.
+          {GOVERNING_STATE}, without regard to its conflict-of-law principles.{' '}
+          {arbitrates
+            ? 'For any claim or dispute not subject to the arbitration provisions below, you'
+            : 'For any claim or dispute, you'}{' '}
+          and Company irrevocably consent to the exclusive jurisdiction and
+          venue of the state and federal courts located in {VENUE}.
           Notwithstanding the foregoing: (a) either party may bring an action in
           any court of competent jurisdiction for injunctive or other equitable
           relief to protect its intellectual property rights; and (b) either
@@ -500,111 +639,7 @@ export function TermsOfService({ set }) {
         </p>
       </Section>
 
-      <Section id="dispute-resolution" title="Dispute resolution">
-        <p>
-          <Todo>
-            confirm JAMS arbitration (the template’s Option A, used here) over
-            DecisionLayer AI-assisted arbitration (Option B), and that
-            arbitration suits {set.name.toLowerCase()} buyers at all.
-          </Todo>
-        </p>
-        <p>
-          <strong>
-            Please read this section carefully. It affects your legal rights,
-            including your right to sue in court and your right to a jury trial.
-          </strong>
-        </p>
-        <p>
-          <strong>Applicability.</strong> Except as described below, you and
-          Company agree to resolve all disputes arising out of or relating to
-          the Site, anything sold through it, or these Terms through binding
-          individual arbitration, not in court. Exceptions include: (i) claims
-          that qualify for small claims court, brought on an individual basis;
-          and (ii) requests for equitable relief related to intellectual
-          property (such as trademarks, trade secrets, or copyrights). This
-          arbitration agreement applies to all claims, including those that
-          arose before you agreed to these Terms.
-        </p>
-        <p>
-          <strong>Try to resolve first.</strong> Before starting arbitration,
-          the parties agree to try to resolve the dispute informally. The party
-          raising the dispute must send written notice (an “Informal Notice”) to
-          the other party. Within 45 days of receiving that Informal Notice, the
-          parties will meet by phone or video in good faith to try to work
-          things out. Company’s notice address: <EmailLink /> or{' '}
-          <Todo>business mailing address</Todo>. If the informal dispute
-          resolution process doesn’t resolve the dispute within 60 days, either
-          party may start arbitration.
-        </p>
-        <p>
-          <strong>Arbitration rules.</strong> Arbitrations will be administered
-          by JAMS (www.jamsadr.com). Claims under $250,000 (excluding fees and
-          interest) will use JAMS’ Streamlined Arbitration Rules; larger claims
-          will use JAMS’ Comprehensive Arbitration Rules. Unless the parties
-          agree otherwise, arbitration will be conducted in the county where you
-          live. All arbitration materials and documents are confidential.
-        </p>
-        <p>
-          The arbitration request must include: (i) your contact information;
-          (ii) a description of the claims and supporting facts; (iii) the
-          relief you’re seeking and a good-faith damages estimate; (iv)
-          confirmation that you completed the informal resolution process; and
-          (v) proof of any required filing fee payment.
-        </p>
-        <p>
-          <strong>Authority of arbitrator.</strong> The arbitrator has authority
-          to resolve all arbitrable disputes, including questions about the
-          scope and enforceability of this arbitration agreement, except that
-          courts (not arbitrators) will decide: (i) challenges to the class
-          action waiver below; (ii) disputes about arbitration fees; (iii)
-          whether a condition precedent to arbitration has been satisfied; and
-          (iv) which version of this agreement applies. The arbitrator may award
-          the same relief as a court, but on an individual basis only. The
-          arbitrator’s award is final and binding, and judgment may be entered
-          in any court with jurisdiction.
-        </p>
-        <p>
-          <strong>Waiver of jury trial.</strong> BY AGREEING TO ARBITRATION, YOU
-          AND COMPANY WAIVE THE RIGHT TO A TRIAL BY JUDGE OR JURY FOR ALL
-          COVERED CLAIMS.
-        </p>
-        <p>
-          <strong>Waiver of class actions.</strong> ALL DISPUTES MUST BE BROUGHT
-          ON AN INDIVIDUAL BASIS. NEITHER YOU NOR COMPANY MAY BRING CLAIMS AS A
-          PLAINTIFF OR CLASS MEMBER IN ANY CLASS, REPRESENTATIVE, OR COLLECTIVE
-          PROCEEDING. The arbitrator may only award relief on an individual
-          basis. If a court finds this class action waiver unenforceable as to a
-          specific claim, that claim may be litigated in state or federal court
-          in <Todo>governing-law state</Todo>; all other claims remain subject
-          to arbitration.
-        </p>
-        <p>
-          <strong>Attorneys’ fees.</strong> Each party bears its own attorneys’
-          fees unless the arbitrator finds a claim was frivolous or brought for
-          an improper purpose.
-        </p>
-        <p>
-          <strong>Batch arbitration.</strong> If 100 or more substantially
-          similar arbitration demands are filed against Company within a 30-day
-          period by the same law firm or coordinated group, JAMS will batch them
-          into groups of 100 and appoint one arbitrator per batch, with one set
-          of fees per batch.
-        </p>
-        <p>
-          <strong>Opt-out.</strong> You may opt out of this arbitration
-          agreement within 30 days of first accepting these Terms by sending
-          written notice to <EmailLink /> or{' '}
-          <Todo>business mailing address</Todo>. Your notice must include your
-          name, address, and a clear statement that you wish to opt out. Opting
-          out does not affect any other part of these Terms.
-        </p>
-        <p>
-          <strong>Severability.</strong> If any part of this arbitration
-          agreement is found invalid, it will be modified to the minimum extent
-          necessary to make it enforceable; the rest of the agreement remains in
-          effect.
-        </p>
-      </Section>
+      {arbitrates ? <ArbitrationTerms set={set} /> : <CourtDisputes />}
     </>
   )
 }

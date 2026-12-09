@@ -5,8 +5,38 @@ import LegalPage, { generateStaticParams } from '../[set]/[doc]/page'
 import LegalIndexPage from '../page'
 
 describe('legal pages', () => {
-  it('builds exactly the nine set and document pairs', () => {
-    expect(generateStaticParams()).toHaveLength(9)
+  it('builds exactly the ten set and document pairs', () => {
+    expect(generateStaticParams()).toHaveLength(10)
+  })
+
+  it('gives WareKit alone a license page', () => {
+    const licenses = generateStaticParams().filter(
+      ({ doc }) => doc === 'license'
+    )
+    expect(licenses).toEqual([{ set: 'warekit', doc: 'license' }])
+  })
+
+  it.each(['warekit', 'products'])(
+    'sends %s disputes to court, without arbitration',
+    async (set) => {
+      render(
+        await LegalPage({ params: Promise.resolve({ set, doc: 'terms' }) })
+      )
+      expect(screen.getByRole('heading', { name: 'Disputes' })).toBeVisible()
+      expect(screen.queryByText(/JAMS/)).not.toBeInTheDocument()
+      expect(
+        screen.getAllByText(/Maricopa County, Arizona/).length
+      ).toBeGreaterThan(0)
+    }
+  )
+
+  it('keeps arbitration in the services terms', async () => {
+    render(
+      await LegalPage({
+        params: Promise.resolve({ set: 'services', doc: 'terms' }),
+      })
+    )
+    expect(screen.getAllByText(/JAMS/).length).toBeGreaterThan(0)
   })
 
   it.each(generateStaticParams())(

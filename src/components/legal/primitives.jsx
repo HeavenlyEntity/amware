@@ -10,6 +10,11 @@ export const COMPANY = identity.legalName
 export const CONTACT_EMAIL = identity.email
 export const SITE_HOST = new URL(siteOrigin).host
 
+/* The law the terms are read under and where a dispute is heard (owner
+   decision 2026-11-15). AMWARE Technologies LLC is an Arizona company. */
+export const GOVERNING_STATE = 'Arizona'
+export const VENUE = 'Maricopa County, Arizona'
+
 /* A fact the repo cannot confirm. It renders on the page, highlighted, so a
    draft can never pass for a finished policy. */
 export function Todo({ children }) {

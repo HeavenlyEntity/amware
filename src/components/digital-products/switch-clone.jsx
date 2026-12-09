@@ -214,6 +214,7 @@ function BuyBlock({ guide }) {
             {/* Primary ink, not the muted sub-line grey, so the links keep
                 their contrast on both themes. */}
             <p className="gd-price-sub w-full text-zinc-900 dark:text-zinc-100">
+              Sales are final once delivered.{' '}
               <Link
                 href={legalHref('products', 'terms')}
                 className="min-h-11 inline-flex items-center underline underline-offset-2"
