@@ -12,6 +12,7 @@ import {
 } from '@/components/legal/primitives'
 import {
   RENEWAL_PRICE,
+  SUPPORT_REPLY_DAYS,
   UPDATE_MONTHS,
   UPGRADE_PRICE,
 } from '@/content/legal/warekit-terms'
@@ -35,7 +36,9 @@ import {
    renewal and the end of repository access in short. The numbers come from
    content/legal/warekit-terms.js and lib/commerce/kitEditions.js, the same
    ones the license page and the refund policy use, and the license page
-   says it in full. */
+   says it in full. The refund and support lines are the owner's answers of
+   2026-12-10: no refund once the buyer has repository access, and one
+   support promise for Pro and Team. */
 
 function WareKitPurchaseTerms({ set }) {
   return (
@@ -114,15 +117,22 @@ function WareKitPurchaseTerms({ set }) {
         <DocLink set={set} doc="refund">
           WareKit refund policy
         </DocLink>
-        . A refund that leaves no paid purchase on a license ends the license
-        and the repository access it created, as that policy describes.
+        . Once you, or a developer you added, have access to a kit’s repository,
+        the sale is final. A refund that leaves no paid purchase on a license
+        ends the license and the repository access it created, as that policy
+        describes.
       </p>
       <p>
-        <strong>Support.</strong>{' '}
-        <Todo>
-          state what support a paid kit includes, and for how long. Updates are
-          covered above.
-        </Todo>
+        <strong>Support.</strong> Support for a paid kit comes through issues on
+        the kit’s private repository, so it lasts as long as your repository
+        access. Pro and Team get the same support: we aim to give a first answer
+        within {SUPPORT_REPLY_DAYS} business days (Monday to Friday, Arizona
+        time). That is a target for a first answer, not a promise of a fix. Lite
+        editions have community support, with no promised time. The{' '}
+        <DocLink set={set} doc="license">
+          WareKit license
+        </DocLink>{' '}
+        says what support covers.
       </p>
     </Section>
   )

@@ -135,24 +135,109 @@ describe('legal pages', () => {
       )
     })
 
-    /* Open in the kit LICENSE. The page must take neither side until Alec
-       and his lawyer settle them, and must show the question. */
-    it('leaves the three open license points open, each with a TODO', async () => {
+    /* Settled by the owner on 2026-12-10, in the kit LICENSE first. The pages
+       must say what that LICENSE says, with no TODO left on these points. */
+    it('states the settled license points: sandbox accounts, support, breach and deployed products', async () => {
       const text = await pageText('license')
-      expect(text).not.toMatch(/is not counted again/)
       expect(text).toMatch(
-        /TODO\(alec\): say whether a sandbox or Release Preview account counts/
+        /sandbox or Release Preview account shares its production account’s number and is not counted again/
       )
-      expect(text).toMatch(/TODO\(alec\): state what support each edition/)
       expect(text).toMatch(
-        /TODO\(alec\): decide what happens to products already deployed/
+        /Pro and Team get the same support: we aim to give a first answer to an issue within 2 business days \(Monday to Friday, Arizona time\)/
+      )
+      expect(text).toMatch(/not a promise of a fix/)
+      expect(text).toMatch(/ends when repository access ends/)
+      expect(text).toMatch(
+        /do not put it right within 30 days after we email the license owner/
+      )
+      expect(text).toMatch(
+        /may no longer build, change or deploy anything with it/
+      )
+      expect(text).toMatch(/may keep running there as it is/)
+      expect(text).toMatch(
+        /no right to use the WareKit or AMWARE names or logos/
+      )
+      expect(text).toContain('security@amware.dev')
+
+      expect(text).not.toMatch(/draft for a lawyer/)
+      expect(text).not.toMatch(/TODO\(alec\): say whether a sandbox/)
+      expect(text).not.toMatch(/TODO\(alec\): state what support/)
+      expect(text).not.toMatch(/TODO\(alec\): decide what happens/)
+    })
+
+    it('gives the same support promise in the terms', async () => {
+      const text = await pageText('terms')
+      expect(text).toMatch(
+        /first answer within 2 business days \(Monday to Friday, Arizona time\)/
+      )
+      expect(text).not.toMatch(/TODO\(alec\): state what support/)
+    })
+
+    /* 2026-12-10: no refund once the buyer has repository access, with no
+       exception. The 2026-11-15 "not as described" refund must not return. */
+    it('refuses a refund once the buyer has repository access, with no exception', async () => {
+      const refund = await pageText('refund')
+      expect(refund).toMatch(
+        /Full refund within 14 days if you haven’t accepted the GitHub invite/
+      )
+      expect(refund).toMatch(
+        /the sale is final and we do not give a refund\. Apart from a refund the law requires, there is no exception\./
+      )
+      expect(refund).toMatch(/It is not a reason for a refund/)
+      expect(refund).not.toMatch(/with one exception/)
+
+      for (const doc of ['refund', 'license', 'terms']) {
+        expect(await pageText(doc)).not.toMatch(
+          /(not|work|works|working) as described|materially different|refund you in full/i
+        )
+      }
+      expect(await pageText('terms')).toMatch(
+        /have access to a kit’s repository, the sale is final/
       )
     })
 
-    it('does not promise or refuse a refund of a renewal', async () => {
-      expect(await pageText('refund')).toMatch(
+    it('does not promise or refuse a refund of a renewal or an upgrade', async () => {
+      const refund = await pageText('refund')
+      expect(refund).toMatch(
         /TODO\(alec\): say whether a renewal can be refunded/
       )
+      expect(refund).toMatch(
+        /TODO\(alec\): say whether an upgrade can be refunded at all/
+      )
+    })
+
+    /* The three pages point at each other's sections. A renamed section id
+       would leave a link that lands at the top of the page. */
+    it('links only to sections that exist', async () => {
+      const docs = ['terms', 'license', 'refund']
+      const ids = {}
+      const links = []
+      for (const doc of docs) {
+        const { container, unmount } = render(
+          await LegalPage({ params: Promise.resolve({ set: 'warekit', doc }) })
+        )
+        ids[doc] = new Set(
+          [...container.querySelectorAll('[id]')].map((el) => el.id)
+        )
+        for (const a of container.querySelectorAll('a[href*="#"]')) {
+          const [path, hash] = a.getAttribute('href').split('#')
+          const target = path
+            ? path.match(/^\/legal\/warekit\/(\w+)$/)?.[1]
+            : doc
+          if (target && docs.includes(target)) links.push({ doc, target, hash })
+        }
+        unmount()
+      }
+      expect(links.map((l) => `${l.target}#${l.hash}`)).toEqual(
+        expect.arrayContaining([
+          'license#support',
+          'license#ending',
+          'license#updates',
+        ])
+      )
+      for (const { doc, target, hash } of links) {
+        expect(ids[target].has(hash), `${doc} → ${target}#${hash}`).toBe(true)
+      }
     })
   })
 

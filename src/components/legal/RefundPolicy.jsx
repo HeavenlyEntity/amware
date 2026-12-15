@@ -10,12 +10,17 @@ import { legalHref } from '@/content/legal/sets'
 import { UPDATE_MONTHS, UPGRADE_PRICE } from '@/content/legal/warekit-terms'
 
 /* The legal-templates library has no refund template, so these are drafted
-   from the refund promises the site already makes and the owner's decisions
-   of 2026-11-15: REFUND_NOTE in content/site/warekit.js for kits before the
-   invite is accepted, a kit that does not work as described after it, and
-   guides final once delivered. Services keep the line under every deposit
+   from the refund promises the site already makes and the owner's decisions:
+   REFUND_NOTE in content/site/warekit.js for kits before the invite is
+   accepted, no refund once the buyer has repository access (2026-12-10), and
+   guides final once delivered (2026-11-15). Services keep the line under
+   every deposit
    in components/commerce/DepositRiskReversal.jsx and the deposit FAQ in
    components/landing/pricing.jsx.
+
+   For kits the owner chose "no exception" on 2026-12-10. That replaced the
+   2026-11-15 rule that refunded a kit which did not work as described, and
+   the kit LICENSE no longer mentions it. Do not bring that exception back.
 
    The kit and guide policies follow the shape of MUI's store refund policy:
    say plainly that a digital good cannot be returned, then list what is
@@ -26,7 +31,8 @@ import { UPDATE_MONTHS, UPGRADE_PRICE } from '@/content/legal/warekit-terms'
    paid ends the license and its repository access, a refunded renewal takes
    its 12 months back, and an upgrade never moves the end date. Whether a
    renewal can be refunded at all is not decided, so that is a TODO and the
-   page promises nothing either way. */
+   page promises nothing either way. What a buyer must do when a license
+   ends is the license's rule, so this page points there. */
 
 function WareKitRefunds() {
   return (
@@ -45,19 +51,27 @@ function WareKitRefunds() {
       <Section id="after-invite" title="After you accept the invite">
         <p>
           A kit is source code. Once you, or a developer you added, accept a
-          repository invitation, the code has been delivered and cannot be
-          returned, so the sale is final, with one exception.
+          repository invitation, you have access to the code and can clone it.
+          It has been delivered and cannot be returned, so from then on the sale
+          is final and we do not give a refund. Apart from a refund the law
+          requires, there is no exception.
         </p>
         <p>
-          <strong>The kit does not work as described.</strong> If, within the
-          same 14 days, the kit does not work the way its product page and
-          documentation say it does, email us what is wrong and how to reproduce
-          it. We will try to fix it. If we cannot, we refund you in full.
+          That holds if the kit does not do what you expected. If something in
+          the kit does not work the way its documentation says, raise it through
+          support, which the{' '}
+          <Link href={`${legalHref('warekit', 'license')}#support`}>
+            license
+          </Link>{' '}
+          describes. It is not a reason for a refund.
         </p>
       </Section>
 
       <Section id="not-refunded" title="What is not refunded">
-        <p>Once the invite is accepted, we do not refund a kit because:</p>
+        <p>
+          Once the invite is accepted, we do not refund a kit for any reason,
+          including because:
+        </p>
         <ul>
           <li>you changed your mind;</li>
           <li>you bought it by mistake;</li>
@@ -65,10 +79,7 @@ function WareKitRefunds() {
             you found you do not have the NetSuite or React experience the kit
             expects; or
           </li>
-          <li>
-            you ask for a refund without telling us what does not work as
-            described.
-          </li>
+          <li>the kit does not work the way you expected.</li>
         </ul>
         <p>
           Nor do we refund a kit more than 14 days after purchase. Free Lite
@@ -97,16 +108,21 @@ function WareKitRefunds() {
       </Section>
 
       <Section id="after" title="What a refund changes">
+        <p>
+          When a payment is refunded, under this policy or after a payment
+          dispute:
+        </p>
         <ul>
           <li>
             A refund that leaves no paid purchase on your{' '}
             <Link href={legalHref('warekit', 'license')}>license</Link> ends it,
-            and its key stops being valid. Delete any copy of the kit’s code you
-            took.{' '}
-            <Todo>
-              say whether this reaches products already deployed. The license
-              leaves that open.
-            </Todo>
+            and its key stops being valid. When a license ends you must stop
+            using the kit and delete your copies of its source, as the license
+            sets out under{' '}
+            <Link href={`${legalHref('warekit', 'license')}#ending`}>
+              When the license ends
+            </Link>
+            .
           </li>
           <li>
             The repository access the refunded license created ends with it,
@@ -135,8 +151,9 @@ function WareKitRefunds() {
           run to. If you are refunded for an upgrade, your license returns to
           Pro and that date stays as it was.{' '}
           <Todo>
-            confirm the upgrade refund rule, including when the Pro invite was
-            accepted but the Team seats were not used.
+            say whether an upgrade can be refunded at all. A buyer who upgrades
+            already has repository access, so the rule above may make an upgrade
+            final.
           </Todo>
         </p>
       </Section>

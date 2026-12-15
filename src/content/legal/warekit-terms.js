@@ -26,3 +26,17 @@ export const RENEWAL_PRICE = { pro: usd(199), team: usd(399) }
 
 /* Pro to Team. It does not move the date updates run to. */
 export const UPGRADE_PRICE = usd(500)
+
+/* The owner's answers of 2026-12-10, which settled the kit LICENSE. The
+   license page and the terms state them; each kit's LICENSE and SUPPORT.md
+   say the same. */
+
+/* Pro and Team alike: a target for a first answer, not a promised fix. */
+export const SUPPORT_REPLY_DAYS = 2
+
+/* How long a buyer has to put a breach right after we email them. */
+export const CURE_DAYS = 30
+
+/* Where a security problem is reported. Nobody has checked that this address
+   receives mail, so the license page shows a TODO beside it. */
+export const SECURITY_EMAIL = 'security@amware.dev'

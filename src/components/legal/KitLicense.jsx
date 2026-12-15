@@ -10,8 +10,11 @@ import {
   VENUE,
 } from '@/components/legal/primitives'
 import {
+  CURE_DAYS,
   RENEWAL_PRICE,
   RENEW_OPENS_DAYS,
+  SECURITY_EMAIL,
+  SUPPORT_REPLY_DAYS,
   UPDATE_MONTHS,
   UPGRADE_PRICE,
 } from '@/content/legal/warekit-terms'
@@ -37,9 +40,7 @@ import {
    limits are kitEditions.js's, the same numbers the storefront shows. The
    account rules, the report and the over-limit behavior are the
    2026-10-31 licensing design's and lib/commerce/licenseReport.js's. The
-   permissions are the ones that design and each kit's LICENSE draft wrote
-   down for the lawyer, so they render with a TODO until the lawyer's text
-   replaces them.
+   permissions are the ones each kit's LICENSE file states.
 
    The 12 months of updates, the yearly renewal and the end of repository
    access are the owner's decisions of 2026-11-23, as built in
@@ -48,11 +49,18 @@ import {
    the refund policy read too. Each kit repository's LICENSE file says the
    same in plain text: change one, change the other.
 
-   Three points are still open in that LICENSE and are not settled here.
-   Each is written so that either answer fits, and carries a TODO: whether
-   sandbox and Release Preview accounts count, what support an edition
-   includes, and what happens to deployed products (and how long a buyer has
-   to put a breach right) when a license ends. */
+   On 2026-12-10 the owner settled the points the LICENSE had left open and
+   chose to launch on that text without a lawyer's review, so this page no
+   longer carries a draft notice. His answers, stated here as the LICENSE
+   states them: sandbox and Release Preview accounts are not counted; Pro and
+   Team get the same support, a first answer aimed at within 2 business days;
+   30 days to put a breach right; after a license ends nothing more may be
+   built or deployed, and an installed product may keep running; the general
+   provisions are the terms' own; security reports go to SECURITY_EMAIL.
+
+   Still open, each with a TODO: whether the renewal price can change for a
+   license already sold, which text controls if this page and a kit's LICENSE
+   file ever differ, and whether the security address receives mail. */
 
 const YES = 'Yes'
 const NO = 'No'
@@ -143,13 +151,6 @@ export function KitLicense({ set }) {
   return (
     <>
       <p>
-        <Todo>
-          this license is a draft for a lawyer’s review. Each kit repository’s
-          LICENSE file carries the same draft in plain text, and both must carry
-          the final text before a paid kit is sold.
-        </Todo>
-      </p>
-      <p>
         This license sets out what you may do with the code of a WareKit kit. It
         is part of the{' '}
         <DocLink set={set} doc="terms">
@@ -159,6 +160,14 @@ export function KitLicense({ set }) {
         edition, you accept it. If you buy or claim a kit for a company, the
         company holds the license.
       </p>
+      <p>
+        Each kit’s repository carries this license in plain text as its LICENSE
+        file.{' '}
+        <Todo>
+          say which text controls if this page and a kit’s LICENSE file ever
+          differ.
+        </Todo>
+      </p>
 
       <Section id="summary" title="What each edition allows">
         <EditionTable />
@@ -166,13 +175,6 @@ export function KitLicense({ set }) {
           The table shows each edition’s standard allowances. The developers and
           NetSuite accounts that apply to your purchase are the ones shown at
           checkout and on your license page.
-        </p>
-        <p>
-          <Todo>
-            confirm the permissions this table assumes: any number of products,
-            client work within the account allowance, and Lite carrying the same
-            permissions as the paid editions.
-          </Todo>
         </p>
       </Section>
 
@@ -186,6 +188,12 @@ export function KitLicense({ set }) {
           <li>
             <strong>You</strong> means the one person or one legal entity that
             holds the license.
+          </li>
+          <li>
+            <strong>Edition</strong> means the plan you hold: Lite, Pro, Team or
+            Enterprise. Pro, Team and Enterprise are the same code. They differ
+            only in how many developers and how many NetSuite accounts the
+            license covers.
           </li>
           <li>
             <strong>Developer</strong> means a person with access to a kit’s
@@ -262,12 +270,7 @@ export function KitLicense({ set }) {
           checks a license, so the code you have and the products you built with
           it keep working, and your license key is still accepted when a deploy
           reports an account. The license to use the versions of the kit you
-          were given does not expire when updates end.{' '}
-          <Todo>
-            confirm with your lawyer that the license to use the code already
-            delivered does not expire when updates end. The kit’s LICENSE draft
-            says the same.
-          </Todo>
+          were given does not expire when updates end.
         </p>
         <p>
           <strong>Lite and Enterprise.</strong> The free Lite edition has no end
@@ -298,15 +301,9 @@ export function KitLicense({ set }) {
           {accountsLabel(TIER_ACCOUNTS.pro)} and Team covers{' '}
           {accountsLabel(TIER_ACCOUNTS.team)}. An account is an account: it can
           be yours or a client’s, and a client’s account counts against your
-          allowance like any other. Lite does not count accounts.
-        </p>
-        <p>
-          <Todo>
-            say whether a sandbox or Release Preview account counts against the
-            allowance, or shares its production account’s place. The kit’s
-            LICENSE draft and the storefront say it does not count; this page
-            says neither until that is settled.
-          </Todo>
+          allowance like any other. A sandbox or Release Preview account shares
+          its production account’s number and is not counted again. Lite does
+          not count accounts.
         </p>
       </Section>
 
@@ -350,12 +347,12 @@ export function KitLicense({ set }) {
 
       <Section id="reporting" title="License key and account reporting">
         <p>
-          A paid license comes with a license key. When you deploy with the key
-          set, the kit’s deploy tooling sends our license service three things:
-          the key, the ID of the NetSuite account you deployed to, and which kit
-          it is. We use them only to count accounts against your license: we
-          keep the account ID with the times it was first and last seen, and
-          pass it to Creem, which records it against your key. The{' '}
+          A paid license comes with a license key. When you deploy or release
+          with the key set, the kit’s tooling sends our license service three
+          things: the key, the ID of the NetSuite account you deployed to, and
+          which kit it is. We use them only to count accounts against your
+          license: we keep the account ID with the times it was first and last
+          seen, and pass it to Creem, which records it against your key. The{' '}
           <DocLink set={set} doc="privacy">
             privacy policy
           </DocLink>{' '}
@@ -391,18 +388,35 @@ export function KitLicense({ set }) {
           A kit depends on open-source packages. Each keeps its own license, and
           that license, not this one, governs that package. Oracle’s SuiteCloud
           CLI is not part of a kit: you install it yourself under Oracle’s own
-          terms.
+          terms. The WareKit command-line tool (the “warekit” package) is
+          separate software under its own license.
         </p>
       </Section>
 
       <Section id="support" title="Support">
         <p>
+          Support for a paid edition comes through issues on the kit’s private
+          repository, so it ends when repository access ends and comes back when
+          you renew. The SUPPORT.md file in the repository says how to ask.
+        </p>
+        <p>
+          Support covers the kit as shipped and its documented behavior. It does
+          not cover your own SuiteScript, your account’s configuration or
+          NetSuite itself.
+        </p>
+        <p>
+          Pro and Team get the same support: we aim to give a first answer to an
+          issue within {SUPPORT_REPLY_DAYS} business days (Monday to Friday,
+          Arizona time). That is a target for a first answer, not a promise of a
+          fix. The free Lite edition has community support, with no promised
+          time.
+        </p>
+        <p>
+          Report a security problem privately, by email to{' '}
+          <a href={`mailto:${SECURITY_EMAIL}`}>{SECURITY_EMAIL}</a>, not in an
+          issue.{' '}
           <Todo>
-            state what support each edition includes, the response time
-            promised, and whether support ends when repository access ends. The
-            kit’s LICENSE draft says support comes through issues on the kit’s
-            repository; this page says nothing about support until that is
-            settled.
+            confirm this address receives mail before a paid kit is sold.
           </Todo>
         </p>
       </Section>
@@ -419,38 +433,51 @@ export function KitLicense({ set }) {
         <p>
           What happens when your updates end is covered in{' '}
           <a href="#updates">Updates, renewal and repository access</a> above.
+          The end of your updates does not end the license.
         </p>
         <p>
           The license ends when a refund leaves no paid purchase on it, as the{' '}
           <DocLink set={set} doc="refund">
             refund policy
           </DocLink>{' '}
-          describes, or if you break this license and do not put it right after
-          we tell you. A refund that ends the license ends the repository access
-          it created. If the license ends because it was broken, we may remove
-          that access.
+          describes, or if you break this license and do not put it right within{' '}
+          {CURE_DAYS} days after we email the license owner about it. A refund
+          that ends the license ends the repository access it created. If the
+          license ends because it was broken, we may remove that access.
         </p>
         <p>
-          <Todo>
-            decide what happens to products already deployed when a license
-            ends, and how long a buyer has to put a breach right. Until that is
-            settled this page gives no period and says nothing about deployed
-            products.
-          </Todo>
+          When the license ends you must stop using the kit. You may no longer
+          build, change or deploy anything with it, and you must delete your
+          copies of its source, other than what a product already deployed needs
+          to keep running. A product you deployed into a NetSuite account before
+          the license ended may keep running there as it is.
         </p>
       </Section>
 
       <Section id="warranty" title="No warranty">
         <p>
-          A kit is provided as is. The disclaimers and the limit on liability in
-          the{' '}
+          A kit is provided as is, without warranty of any kind. The disclaimers
+          and the limit on liability in the{' '}
           <DocLink set={set} doc="terms">
             terms of service
           </DocLink>{' '}
-          apply to it, and the refund policy covers a kit that does not work as
-          described. This license is governed by the laws of the State of{' '}
+          apply to it. This license is governed by the laws of the State of{' '}
           {GOVERNING_STATE}, and any dispute about it is heard in the state or
           federal courts located in {VENUE}, as the terms set out.
+        </p>
+      </Section>
+
+      <Section id="general" title="General">
+        <p>
+          The general provisions of the{' '}
+          <DocLink set={set} doc="terms">
+            terms of service
+          </DocLink>{' '}
+          apply to this license.
+        </p>
+        <p>
+          This license gives you no right to use the WareKit or AMWARE names or
+          logos, except to say truthfully that a product was built with WareKit.
         </p>
       </Section>
 
